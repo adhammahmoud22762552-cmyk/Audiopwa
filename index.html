@@ -50,6 +50,12 @@
 [data-play=rally]{--pac:#ffd860;--pon:#2b1a10}
 [data-play=formula]{--pac:#ff6060;--pon:#0b1a3a}
 [data-play=drift]{--pac:#ff5a85;--pon:#0d0f1f}
+[data-main=royal]{--bg:#0b0a0f;--sf:#1a1620;--ac:#e2b84a;--tx:#fff4d6;--mu:#b9a56b;--on:#0b0a0f}
+[data-main=galaxy]{--bg:#070520;--sf:#161040;--ac:#b794ff;--tx:#f1ebff;--mu:#9d8fd1;--on:#070520}
+[data-main=emerald]{--bg:#031a14;--sf:#0a3025;--ac:#5eeab4;--tx:#e8fff5;--mu:#8fc4b0;--on:#031a14}
+[data-play=royal]{--pac:#f0c75e;--pon:#0b0a0f}
+[data-play=galaxy]{--pac:#c9a8ff;--pon:#070520}
+[data-play=emerald]{--pac:#6ef0c0;--pon:#031a14}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -98,9 +104,10 @@ input[type=search],.frm input{flex:1;min-width:130px;font:inherit;color:var(--tx
 #pSub{color:var(--pmu);font-size:.85rem;min-height:1.2em}
 .seek{width:100%;display:flex;align-items:center;gap:8px;direction:ltr;font-size:.8rem;color:var(--pmu)}
 .seek input{flex:1;accent-color:var(--pac)}
-.ctl{display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr}
-.ctl button{width:48px;height:48px;padding:0;border-radius:50%;font-size:1.2rem}
-#pl .ctl button.big{width:68px;height:68px;font-size:1.7rem;background:var(--pac);color:var(--pon)}
+.ctl{display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr}
+.ctl button{width:42px;height:42px;padding:0;border-radius:50%;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center}
+.ctl button svg{width:21px;height:21px;fill:currentColor;pointer-events:none}
+#pl .ctl button.big{width:64px;height:64px;font-size:1.7rem;background:var(--pac);color:var(--pon)}
 #pl button.on{color:var(--pac)}
 .pbot{width:100%;max-width:420px;display:flex;justify-content:space-between}
 .pbot button{width:52px;height:52px;padding:0;border-radius:50%;font-size:1.4rem}
@@ -164,7 +171,7 @@ input[type=search],.frm input{flex:1;min-width:130px;font:inherit;color:var(--tx
     <div class="disc" id="disc"><span>♪</span></div>
     <div id="pTitle"></div><div id="pSub"></div>
     <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
-    <div class="ctl"><button id="shuf">⤮</button><button id="prev">⏮</button><button class="big" id="play">▶</button><button id="next">⏭</button><button id="rep">⟳</button></div>
+    <div class="ctl"><button id="shuf">⤮</button><button id="prev">⏮</button><button class="big" id="play">▶</button><button id="next">⏭</button><button id="rep" title="repeat all"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button><button id="rep1" title="repeat one"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z"/></svg></button></div>
   </div>
   <div class="pbot"><button id="pFav">♡</button><button id="pMenu" aria-label="menu">☰</button></div>
 </div>
@@ -412,16 +419,86 @@ const drift=SV('<defs>'+LG('g',['#05060f','#1a1f50','#ff3b6b'])+LG('b',['#ffffff
 return{boy,girl,ronin,mage,cyber,lake,desert,forest,ocean,aurora,neon,moto,rally,formula,drift};
 })());
 
-const SC=Object.keys(ART);
+/* ---- 3 premium animated themes: royal / galaxy / emerald ---- */
+Object.assign(ART,(()=>{
+const W='xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"';
+const Q=i=>Math.abs(Math.sin(i*91.7+17.3)*43758.5453)%1;
+const f=(n,d=1)=>(+n).toFixed(d);
+const rg=(id,c,o)=>'<radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity="'+o+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>';
+const lg=(id,c,x2,y2)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'">'+c.map((k,i)=>'<stop offset="'+f(i/(c.length-1),2)+'" stop-color="'+k+'"/>').join('')+'</linearGradient>';
+const an=(a,v,d,b,extra)=>'<animate attributeName="'+a+'" values="'+v+'" dur="'+f(d)+'s" begin="'+f(b)+'s" repeatCount="indefinite"'+(extra||'')+'/>';
+const SPK='M0-9Q0 0 9 0Q0 0 0 9Q0 0-9 0Q0 0 0-9Z';
+
+/* 1) ROYAL GOLD */
+const sq=s=>{const a=f(-60*s),b=f(120*s);return '<rect x="'+a+'" y="'+a+'" width="'+b+'" height="'+b+'"/><rect x="'+a+'" y="'+a+'" width="'+b+'" height="'+b+'" transform="rotate(45)"/>'};
+const spin=(d,a,b)=>'<animateTransform attributeName="transform" type="rotate" from="'+a+'" to="'+b+'" dur="'+d+'s" repeatCount="indefinite"/>';
+let pts='';
+for(let i=0;i<28;i++){const x=Q(i)*400,r=.8+Q(i+5)*2.2,d=9+Q(i+9)*14,b=-Q(i+13)*d,sw=6+Q(i+2)*18;
+  pts+='<circle cx="'+f(x)+'" cy="830" r="'+f(r)+'" fill="#ffd978"><animate attributeName="cy" from="830" to="-30" dur="'+f(d)+'s" begin="'+f(b)+'s" repeatCount="indefinite"/>'
+  +an('cx',f(x)+';'+f(x+sw)+';'+f(x),d/2.5,b)+an('opacity','0;.95;.8;0',d,b)+'</circle>'}
+let spk='';
+for(let i=0;i<9;i++){const x=30+Q(i+40)*340,y=60+Q(i+60)*640,d=2.5+Q(i)*3;
+  spk+='<g transform="translate('+f(x)+' '+f(y)+')"><path d="'+SPK+'" fill="#fff0b8" opacity="0"><animateTransform attributeName="transform" type="scale" values=".2;1.1;.2" dur="'+f(d)+'s" begin="'+f(-Q(i+7)*d)+'s" repeatCount="indefinite"/>'+an('opacity','0;1;0',d,-Q(i+7)*d)+'</path></g>'}
+const royal='<svg '+W+'><defs>'+lg('b',['#1d1509','#0b0a10','#050508'],0,1)+lg('g',['#fff2bd','#d9b13f','#8a6a1c'],1,1)+rg('o','#ffd36a',.55)+rg('p','#ffe9a8',1)+'</defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'
++'<circle cx="200" cy="300" r="290" fill="url(#o)">'+an('opacity','.45;.95;.45',7,0)+'</circle>'
++'<g transform="translate(200 300)" fill="none" stroke="url(#g)" stroke-width="1.2">'
++'<g opacity=".6">'+sq(1.3)+sq(2.1)+spin(140,0,360)+'</g>'
++'<g opacity=".32">'+sq(1.7)+sq(2.7)+spin(200,360,0)+'</g>'
++'<circle r="70" opacity=".6"/><circle r="120" opacity=".5" stroke-dasharray="2 9"><animate attributeName="stroke-dashoffset" from="0" to="-110" dur="14s" repeatCount="indefinite"/></circle>'
++'<circle r="185" opacity=".35"/><circle r="250" opacity=".22" stroke-dasharray="1 7"><animate attributeName="stroke-dashoffset" from="0" to="96" dur="22s" repeatCount="indefinite"/></circle>'
++'<circle r="44" fill="url(#p)" stroke="none" opacity=".6"><animate attributeName="r" values="30;56;30" dur="5s" repeatCount="indefinite"/></circle>'
++'<path d="M0-18Q0 0 18 0Q0 0 0 18Q0 0-18 0Q0 0 0-18Z" fill="url(#g)" stroke="none"/>'
++'</g>'+pts+spk+'</svg>';
+
+/* 2) GALAXY */
+const blob=(id,cx,cy,r,dx,dy,d,o)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+id+')" opacity="'+o+'">'+an('cx',cx+';'+(cx+dx)+';'+cx,d,0)+an('cy',cy+';'+(cy+dy)+';'+cy,d*1.3,0)+'</circle>';
+let st='';
+for(let i=0;i<80;i++){const x=Q(i+1)*400,y=Q(i+90)*800,r=.5+Q(i+7)*1.5,d=2+Q(i+3)*4,c=['#fff','#fff','#cfe0ff','#ffd9f2'][i%4],lo=(.15+Q(i+11)*.4);
+  st+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+c+'" opacity="'+f(lo,2)+'">'+an('opacity',f(lo,2)+';1;'+f(lo,2),d,-Q(i+5)*d)+'</circle>'}
+const shoot=(x,y,b,d)=>'<g opacity="0"><animateTransform attributeName="transform" type="translate" values="'+x+' '+y+';'+(x-240)+' '+(y+240)+';'+(x-240)+' '+(y+240)+'" keyTimes="0;.18;1" dur="'+d+'s" begin="'+b+'s" repeatCount="indefinite"/>'
++'<animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.04;.18;1" dur="'+d+'s" begin="'+b+'s" repeatCount="indefinite"/>'
++'<line x1="0" y1="0" x2="80" y2="-80" stroke="#cfe3ff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><circle r="2.4" fill="#fff"/></g>';
+const galaxy='<svg '+W+'><defs>'+lg('b',['#05031a','#150a42','#05031a'],0,1)+rg('n1','#7b3fe4',.85)+rg('n2','#2b6bff',.75)+rg('n3','#ff3fa6',.6)
++'<radialGradient id="pl" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffeaff"/><stop offset=".5" stop-color="#a06bff"/><stop offset="1" stop-color="#26106b"/></radialGradient></defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'
++blob('n1',90,230,230,70,50,26,.85)+blob('n2',320,380,250,-60,40,32,.8)+blob('n3',200,620,230,50,-60,38,.6)+blob('n1',330,700,170,-40,-30,29,.55)
++st
++'<g transform="translate(290 205)"><animateTransform attributeName="transform" type="translate" values="290 205;290 190;290 205" dur="9s" repeatCount="indefinite"/>'
++'<g transform="rotate(-18)"><ellipse rx="88" ry="21" fill="none" stroke="#e7d4ff" stroke-opacity=".35" stroke-width="3"/>'
++'<circle r="46" fill="url(#pl)"/><path d="M-88 0A88 21 0 0 0 88 0" fill="none" stroke="#f1e4ff" stroke-opacity=".8" stroke-width="3"/></g></g>'
++shoot(360,60,1,9)+shoot(300,260,5,11)+shoot(390,430,8,13)+'</svg>';
+
+/* 3) EMERALD SILK */
+const wv=(y,a,s,open)=>'M0 '+f(y)+' C100 '+f(y-a)+' 220 '+f(y+a)+' 400 '+f(y-s)+(open?'':' L400 820 L0 820 Z');
+const waves=(y,i)=>{const v=o=>[wv(y,40,0,o),wv(y,-45,28,o),wv(y,30,-26,o),wv(y,40,0,o)].join(';');
+  const ks=' calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"',d=11+i*2.5;
+  return '<path fill="url(#w1)" opacity="'+f(.2+i*.09,2)+'" d="'+wv(y,40,0,0)+'">'+an('d',v(0),d,-i*2,ks)+'</path>'
+  +'<path fill="none" stroke="#f0dca0" stroke-width="'+f(1.5-i*.18,2)+'" opacity="'+f(.6-i*.07,2)+'" d="'+wv(y,40,0,1)+'">'+an('d',v(1),d,-i*2,ks)+'</path>'};
+let wf='';[330,400,480,570,670].forEach((y,i)=>wf+=waves(y,i));
+let ff='';
+for(let i=0;i<26;i++){const x=Q(i+3)*400,y=120+Q(i+30)*620,d=9+Q(i+8)*10,b=-Q(i+2)*d;
+  ff+='<circle r="'+f(3+Q(i+4)*3)+'" cx="'+f(x)+'" cy="'+f(y)+'" fill="url(#f)" opacity="0">'
+  +an('cx',f(x)+';'+f(x+Q(i+6)*60-30)+';'+f(x-Q(i+9)*40+20)+';'+f(x),d,b)+an('cy',f(y)+';'+f(y-40-Q(i+1)*50)+';'+f(y-10)+';'+f(y),d,b)+an('opacity','0;.95;.3;.9;0',d,b)+'</circle>'}
+const emerald='<svg '+W+'><defs>'+lg('b',['#05281e','#021a14','#010d0a'],0,1)+lg('w1',['#14866a','#052e23'],0,1)+rg('m','#f3e3b0',.65)+rg('f','#d2ffe9',1)+'</defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'
++'<circle cx="300" cy="160" r="150" fill="url(#m)">'+an('opacity','.55;1;.55',8,0)+'</circle><circle cx="300" cy="160" r="26" fill="#fff3cf" opacity=".92"/>'
++wf+ff+'</svg>';
+
+return{royal,galaxy,emerald};
+})());
+const NEW3=['royal','galaxy','emerald'];
+const SC=[...NEW3,...Object.keys(ART).filter(k=>!NEW3.includes(k))];
 const art=(k,ck)=>k==='custom'?'url("'+(localStorage.getItem(ck)||'')+'")':'url("data:image/svg+xml,'+encodeURIComponent(ART[k]||'')+'")';
 function pickImg(key,cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const sc=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);try{localStorage.setItem(key,c.toDataURL('image/jpeg',.8))}catch(e){toast('!');return}cb()};im.src=URL.createObjectURL(f)};i.click()}
 const EXT=/\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|amr|mka|weba|3gp)$/i;
+const lb=(k,d)=>{const v=localStorage.getItem(k);return v===null?d:v==='1'};
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const S=ls('pset',{});
-let lang=S.lang||'ar',mainT=S.main||'sakura',playT=S.play||'city';
+let lang=S.lang||'ar',mainT=S.main||'royal',playT=S.play||'galaxy';
 if(!ART[mainT]&&mainT!=='custom')mainT='sakura';if(!ART[playT]&&playT!=='custom')playT='city';
 let PL=ls('ppl',[]),FAV=new Set(ls('pfav',[]));
-let tracks=[],queue=[],curId=null,url=null,shuffle=false,repeat=true,filter='',view='all',sheetOpen=false;
+let tracks=[],queue=[],curId=null,url=null,shuffle=false,repeat=lb('prepAll',true),repOne=lb('prepOne',false),filter='',view='all',sheetOpen=false;
 const saveSet=()=>localStorage.setItem('pset',JSON.stringify({lang,main:mainT,play:playT}));
 const savePL=()=>localStorage.setItem('ppl',JSON.stringify(PL));
 const saveFav=()=>localStorage.setItem('pfav',JSON.stringify([...FAV]));
@@ -516,7 +593,7 @@ if(NAT){
 window.onNativePerm=g=>{if(g)nativeSync(false);else toast(lang==='ar'?'لازم تسمح بالوصول للموسيقى':'Music access is required')};
 async function nativeSync(silent){
   if(!NAT)return;
-  if(!Android.hasPermission()){Android.requestPermission();return}
+  if(!Android.hasPermission()){if(silent&&localStorage.getItem('permAsked'))return;localStorage.setItem('permAsked','1');Android.requestPermission();return}
   let L;try{L=JSON.parse(Android.listAudio())}catch(e){return}
   const ids=new Set(L.map(x=>x.i)),have=new Set(tracks.filter(x=>x.mid).map(x=>x.mid));
   const add=L.filter(o=>!have.has(o.i)),del=tracks.filter(x=>x.mid&&!ids.has(x.mid)).map(x=>x.id);
@@ -631,8 +708,11 @@ $('mPlay').onclick=toggle;$('play').onclick=toggle;
 $('next').onclick=()=>step(1);
 $('prev').onclick=()=>{a.currentTime>3?a.currentTime=0:step(-1)};
 $('shuf').onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle('on',shuffle)};
-$('rep').classList.add('on');
-$('rep').onclick=e=>{repeat=!repeat;e.currentTarget.classList.toggle('on',repeat)};
+function syncRep(){$('rep').classList.toggle('on',repeat);$('rep1').classList.toggle('on',repOne);a.loop=repOne}
+const onoff=v=>lang==='ar'?(v?'شغال':'متوقف'):(v?'on':'off');
+$('rep').onclick=()=>{repeat=!repeat;localStorage.setItem('prepAll',repeat?1:0);syncRep();toast((lang==='ar'?'تكرار الكل: ':'Repeat all: ')+onoff(repeat))};
+$('rep1').onclick=()=>{repOne=!repOne;localStorage.setItem('prepOne',repOne?1:0);syncRep();toast((lang==='ar'?'تكرار الأغنية: ':'Repeat one: ')+onoff(repOne))};
+syncRep();
 $('pFav').onclick=()=>{if(curId!=null)toggleFav(curId)};
 a.onplay=a.onpause=()=>{syncNow();if('mediaSession' in navigator)navigator.mediaSession.playbackState=a.paused?'paused':'playing'};
 a.onended=()=>step(1);
@@ -724,13 +804,21 @@ $('lf').onsubmit=async e=>{
   }catch(err){$('lerr').textContent=t('noNet')}
   b.disabled=false;
 };
-async function gate(){
+let gating=null,lastOk=0;
+function gate(){
   const au=getAuth();
   if(!au){showLogin();return}
-  try{
-    const r=await api('/check',{u:au.u,k:au.k,d:devId()});
-    if(r.s===401||r.s===403){localStorage.removeItem(AUTH_K);showLogin(r.j.e==='device'?t('otherDev'):t('sessionEnded'))}
-  }catch(e){/* offline: keep working */}
+  if(gating)return gating;
+  if(Date.now()-lastOk<60000)return;
+  gating=(async()=>{
+    try{
+      const r=await api('/check',{u:au.u,k:au.k,d:devId()});
+      lastOk=Date.now();
+      if(r.s===401||r.s===403){localStorage.removeItem(AUTH_K);showLogin(r.j.e==='device'?t('otherDev'):t('sessionEnded'))}
+    }catch(e){/* offline: keep working, retry when online */}
+    finally{gating=null}
+  })();
+  return gating;
 }
 addEventListener('online',()=>{if(getAuth())gate()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getAuth())gate()});
