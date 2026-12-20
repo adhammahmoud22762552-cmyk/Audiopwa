@@ -56,6 +56,20 @@
 [data-play=royal]{--pac:#f0c75e;--pon:#0b0a0f}
 [data-play=galaxy]{--pac:#c9a8ff;--pon:#070520}
 [data-play=emerald]{--pac:#6ef0c0;--pon:#031a14}
+[data-main=petals]{--bg:#1a0b2e;--sf:#2e1450;--ac:#ff9ec7;--tx:#fff0f7;--mu:#caa2d6;--on:#1a0b2e}
+[data-play=petals]{--pac:#ffadd0;--pon:#1a0b2e}
+[data-main=synthwave]{--bg:#12012b;--sf:#2a0a56;--ac:#ff3fa4;--tx:#fdeaff;--mu:#b38ad8;--on:#12012b}
+[data-play=synthwave]{--pac:#2de2ff;--pon:#12012b}
+[data-main=borealis]{--bg:#020b1c;--sf:#0a2038;--ac:#5effb8;--tx:#e8fff7;--mu:#86bfb8;--on:#020b1c}
+[data-play=borealis]{--pac:#72ffc4;--pon:#020b1c}
+[data-main=dusk]{--bg:#1d0a2e;--sf:#3a1450;--ac:#ff8a5c;--tx:#fff0e6;--mu:#d6a3a8;--on:#1d0a2e}
+[data-play=dusk]{--pac:#ffa070;--pon:#1d0a2e}
+[data-main=rainy]{--bg:#070d1c;--sf:#131f3a;--ac:#6fb7ff;--tx:#e8f1ff;--mu:#8a9fc4;--on:#070d1c}
+[data-play=rainy]{--pac:#7cc0ff;--pon:#070d1c}
+[data-main=embers]{--bg:#120302;--sf:#2e0d08;--ac:#ff7a2e;--tx:#fff0e3;--mu:#c79a82;--on:#120302}
+[data-play=embers]{--pac:#ff8c3a;--pon:#120302}
+[data-main=frost]{--bg:#07162b;--sf:#10294a;--ac:#8fd8ff;--tx:#eef9ff;--mu:#8fb0cc;--on:#07162b}
+[data-play=frost]{--pac:#a8e4ff;--pon:#07162b}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -150,6 +164,13 @@ input[type=search],.frm input{flex:1;min-width:130px;font:inherit;color:var(--tx
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes shine{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.disc,.eq i,.nm{animation:none}}
+/* ---- login video background ---- */
+#lscene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#4a2a12,#1a0d06 70%,#0a0d1a)}
+#lbg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(2px) brightness(1.05) saturate(1.1)}
+#lvid{position:absolute;left:0;top:calc(4% + env(safe-area-inset-top));width:100%;height:52%;object-fit:contain;background:transparent}
+#lsnd{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;width:46px;height:46px;padding:0;border-radius:50%;font-size:1.3rem;background:#0008;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lbox{position:relative;z-index:2;background:#0008}
+#login{background:#0a0d1a;align-items:flex-end;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -177,7 +198,7 @@ input[type=search],.frm input{flex:1;min-width:130px;font:inherit;color:var(--tx
 </div>
 
 <div id="sheet"><div class="sbox"><h3 id="sT"></h3><div id="sB" style="display:grid;gap:10px"></div></div></div>
-<div id="login" hidden><form class="lbox" id="lf" autocomplete="on"><h2 data-i="loginTitle"></h2>
+<div id="login" hidden><div id="lscene"></div><button type="button" id="lsnd" aria-label="sound">🔇</button><form class="lbox" id="lf" autocomplete="on"><h2 data-i="loginTitle"></h2>
   <input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
   <input id="lp" name="password" type="password" autocomplete="current-password">
   <div id="lerr"></div><button class="pri" id="lb" type="submit" data-i="login"></button></form></div>
@@ -487,7 +508,112 @@ const emerald='<svg '+W+'><defs>'+lg('b',['#05281e','#021a14','#010d0a'],0,1)+lg
 
 return{royal,galaxy,emerald};
 })());
-const NEW3=['royal','galaxy','emerald'];
+/* ---- 7 more animated themes ---- */
+Object.assign(ART,(()=>{
+const W='xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"';
+const Q=i=>Math.abs(Math.sin(i*91.7+17.3)*43758.5453)%1;
+const f=(n,d=1)=>(+n).toFixed(d);
+const rg=(id,c,o)=>'<radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity="'+o+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>';
+const lg=(id,c,x2,y2)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'">'+c.map((k,i)=>'<stop offset="'+f(i/(c.length-1),2)+'" stop-color="'+k+'"/>').join('')+'</linearGradient>';
+const fade=(id,c,o)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity="0"/><stop offset=".55" stop-color="'+c+'" stop-opacity="'+o+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient>';
+const an=(a,v,d,b,extra)=>'<animate attributeName="'+a+'" values="'+v+'" dur="'+f(d)+'s" begin="'+f(b)+'s" repeatCount="indefinite"'+(extra||'')+'/>';
+const tw=(n,y1,y2,col,seed)=>{let o='';for(let i=0;i<n;i++){const x=Q(i+seed)*400,y=y1+Q(i+seed+50)*(y2-y1),r=.5+Q(i+seed+7)*1.3,d=2+Q(i+seed+3)*4,lo=.15+Q(i+seed+11)*.4;o+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+col+'" opacity="'+f(lo,2)+'">'+an('opacity',f(lo,2)+';1;'+f(lo,2),d,-Q(i+seed+5)*d)+'</circle>'}return o};
+const move=(up,n,cols,r0,r1,d0,d1,seed,sw)=>{let o='';for(let i=0;i<n;i++){const x=Q(i+seed)*400,r=r0+Q(i+seed+5)*(r1-r0),d=d0+Q(i+seed+9)*(d1-d0),b=-Q(i+seed+13)*d,s=6+Q(i+seed+2)*sw,y0=Q(i+seed+21)*800;
+ o+='<circle cx="'+f(x)+'" cy="'+f(y0)+'" r="'+f(r)+'" fill="'+cols[i%cols.length]+'"><animate attributeName="cy" from="'+(up?830:-30)+'" to="'+(up?-30:830)+'" dur="'+f(d)+'s" begin="'+f(b)+'s" repeatCount="indefinite"/>'+an('cx',f(x)+';'+f(x+s)+';'+f(x-s*.6)+';'+f(x),d/2.2,b)+an('opacity','0;.95;.8;0',d,b)+'</circle>'}return o};
+
+/* 1) PETALS - cherry blossom night */
+const fl=(x,y,s)=>{let o='<g transform="translate('+x+' '+y+') scale('+s+')">';for(let k=0;k<5;k++)o+='<circle cx="0" cy="-8" r="7" fill="#ffc2dc" transform="rotate('+k*72+')"/>';return o+'<circle r="3" fill="#ffe27a"/></g>'};
+let pet='';
+for(let i=0;i<34;i++){const x=Q(i+1)*400,d=9+Q(i+3)*9,b=-Q(i+5)*d,s=.7+Q(i+7)*.9,sw=30+Q(i+9)*60,rd=3+Q(i+11)*5;
+ pet+='<g transform="translate('+f(x)+' '+f(Q(i+15)*800)+')"><animateTransform attributeName="transform" type="translate" values="'+f(x)+' -20;'+f(x+sw)+' 280;'+f(x-sw*.6)+' 540;'+f(x+sw*.5)+' 830" dur="'+f(d)+'s" begin="'+f(b)+'s" repeatCount="indefinite"/>'
+ +'<g transform="scale('+f(s,2)+')"><path d="M0 -9C7 -9 9 0 0 9C-9 0 -7 -9 0 -9Z" fill="'+(i%3?'#ffb6d3':'#ff8fbd')+'" opacity=".9"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="'+f(rd)+'s" repeatCount="indefinite"/></path></g></g>'}
+const branch='<g transform="translate(0 150)"><path d="M-10 70C60 90 110 60 170 110S260 150 300 130" fill="none" stroke="#1a0820" stroke-width="9" stroke-linecap="round"/><path d="M90 78C100 40 130 30 150 20M170 110C190 80 230 80 250 60" fill="none" stroke="#1a0820" stroke-width="5" stroke-linecap="round"/>'
+ +[[40,82,1.1],[100,70,1],[150,22,1.2],[130,95,.9],[190,100,1.1],[250,62,1],[285,128,1.2],[225,128,.9],[70,60,.8]].map(a=>fl(a[0],a[1],a[2])).join('')+'</g>';
+const petals='<svg '+W+'><defs>'+lg('b',['#140726','#3a1450','#1a0b2e'],0,1)+rg('h','#ff9ec7',.5)+'</defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'+tw(50,0,500,'#ffe6f2',1)
++'<circle cx="280" cy="210" r="170" fill="url(#h)">'+an('opacity','.6;1;.6',7,0)+'</circle><circle cx="280" cy="210" r="56" fill="#ffe3ef"/><circle cx="262" cy="196" r="9" fill="#f3bdd6" opacity=".6"/><circle cx="296" cy="226" r="6" fill="#f3bdd6" opacity=".6"/>'
++'<path d="M0 660C80 620 120 660 200 630S330 620 400 650L400 800L0 800Z" fill="#0f0518"/>'
++branch+pet+'</svg>';
+
+/* 2) SYNTHWAVE */
+let grid='';for(let i=-10;i<=10;i++)grid+='<line x1="200" y1="470" x2="'+(200+i*95)+'" y2="800" stroke="#22e6ff" stroke-opacity=".55" stroke-width="1.2"/>';
+const ys=[0,.2,.4,.6,.8,1].map(t=>f(470+330*t*t)).join(';');
+let hl='';for(let i=0;i<9;i++){const b=-i*4/9;hl+='<line x1="0" x2="400" y1="470" y2="470" stroke="#ff4fd0" stroke-width=".8" opacity="0">'+an('y1',ys,4,b)+an('y2',ys,4,b)+an('opacity','0;.8;.9;.9;.9;0',4,b)+an('stroke-width','.4;1;1.8;2.4;3;3.4',4,b)+'</line>'}
+let bars='';[[400,4],[418,6],[436,8],[454,10]].forEach((a,i)=>{bars+='<rect x="90" y="'+a[0]+'" width="220" height="'+a[1]+'" fill="#000">'+an('y',a[0]+';'+(a[0]+14)+';'+a[0],5+i,0)+'</rect>'});
+const synth='<svg '+W+'><defs>'+lg('b',['#0d0124','#2a0a5a','#7a1a8a','#ff4f9a'],0,1)+lg('sun',['#fff06a','#ff9e4a','#ff2d95'],0,1)+lg('gr',['#1b0536','#07010f'],0,1)+rg('sg','#ff2d95',.55)
++'<mask id="sm"><rect width="400" height="800" fill="#fff"/>'+bars+'</mask></defs>'
++'<rect width="400" height="470" fill="url(#b)"/>'+tw(46,0,380,'#fff',3)
++'<circle cx="200" cy="390" r="190" fill="url(#sg)">'+an('opacity','.6;1;.6',6,0)+'</circle>'
++'<circle cx="200" cy="390" r="100" fill="url(#sun)" mask="url(#sm)"/>'
++'<path d="M0 470L0 425L45 392L85 432L130 404L172 452L200 470ZM400 470L400 420L352 386L310 430L268 400L228 452L200 470Z" fill="#1a0535" stroke="#ff4fd0" stroke-opacity=".6"/>'
++'<rect y="470" width="400" height="330" fill="url(#gr)"/>'+grid+hl+'<rect y="468" width="400" height="3" fill="#ff4fd0"><animate attributeName="opacity" values=".6;1;.6" dur="3s" repeatCount="indefinite"/></rect></svg>';
+
+/* 3) BOREALIS */
+const cur=(y1,a,y2,id,d,b)=>{const p=(a1,dy)=>'M-20 '+(y1+dy)+' C90 '+(y1+dy-a1)+' 210 '+(y1+dy+a1)+' 420 '+(y1+dy)+' L420 '+(y2+dy)+' C300 '+(y2+dy+a1)+' 120 '+(y2+dy-a1)+' -20 '+(y2+dy)+' Z';
+ const ks=' calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"';
+ return '<path fill="url(#'+id+')" d="'+p(a,0)+'">'+an('d',[p(a,0),p(-a,25),p(a*.6,-20),p(a,0)].join(';'),d,b,ks)+an('opacity','.55;1;.55',d*.7,b)+'</path>'};
+let rays='';for(let i=0;i<30;i++){const x=Q(i+2)*400,h=120+Q(i+5)*170,y=150+Q(i+8)*60;rays+='<rect x="'+f(x)+'" y="'+f(y)+'" width="1.6" height="'+f(h)+'" fill="url(#c1)" opacity=".2">'+an('opacity','.05;.5;.05',3+Q(i)*4,-Q(i+3)*5)+'</rect>'}
+const bor='<svg '+W+'><defs>'+lg('b',['#020a1a','#06193a','#020a1a'],0,1)+fade('c1','#3dffa0',.8)+fade('c2','#2fd6ff',.7)+fade('c3','#a06bff',.65)+fade('c4','#72ffc4',.6)+'</defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'+tw(70,0,520,'#fff',9)
++cur(170,40,430,'c3',13,0)+cur(140,36,390,'c2',11,-3)+cur(120,30,330,'c1',9,-5)+cur(190,24,300,'c4',15,-7)+rays
++'<path d="M0 640L40 590L70 615L120 540L170 610L215 560L260 620L310 575L350 610L400 585L400 800L0 800Z" fill="#071a33"/>'
++'<path d="M0 700L60 650L110 690L170 630L230 690L290 645L350 690L400 660L400 800L0 800Z" fill="#030b17"/>'
++'<path d="M120 540L108 562L120 556L132 566ZM215 560L203 582L215 576L227 584Z" fill="#cfe9ff" opacity=".7"/></svg>';
+
+/* 4) DUSK - sunset sea */
+const sine=(y,a,dir,d,fill,stroke,op)=>{let p='M-200 '+y+' q25 '+(-a)+' 50 0';for(let i=0;i<15;i++)p+=' t50 0';
+ return '<path d="'+p+' L600 820 L-200 820Z" fill="'+fill+'" opacity="'+op+'" stroke="'+stroke+'" stroke-opacity=".4"><animateTransform attributeName="transform" type="translate" values="'+(dir>0?'-100 0;0 0':'0 0;-100 0')+'" dur="'+d+'s" repeatCount="indefinite"/></path>'};
+let gl='';for(let i=0;i<14;i++){const hw=8+i*7,y=482+i*17;gl+='<rect x="'+(200-hw)+'" y="'+y+'" width="'+(hw*2)+'" height="1.6" rx=".8" fill="#ffd9a0" opacity=".3">'+an('opacity','.1;.8;.1',1.6+Q(i)*2.4,-Q(i+4)*3)+'</rect>'}
+const bird=(y1,y2,d,b)=>'<g transform="translate(-30 '+y1+')"><animateTransform attributeName="transform" type="translate" values="-30 '+y1+';430 '+y2+'" dur="'+d+'s" begin="'+b+'s" repeatCount="indefinite"/><path d="M0 0q6-7 12 0q6-7 12 0" stroke="#2a0a3a" stroke-width="1.6" fill="none" stroke-linecap="round">'+an('d','M0 0q6-7 12 0q6-7 12 0;M0 0q6-2 12 0q6-2 12 0;M0 0q6-7 12 0q6-7 12 0',.9,0)+'</path></g>';
+let cl='';[[90,250,70,12],[300,300,90,14],[170,350,60,10],[330,210,50,9]].forEach((c,i)=>{cl+='<ellipse cx="'+c[0]+'" cy="'+c[1]+'" rx="'+(c[2]*1.7)+'" ry="'+c[3]+'" fill="#ff9a8a" opacity="'+f(.25+i*.04,2)+'">'+an('cx',c[0]+';'+(c[0]+55)+';'+c[0],38+i*9,0)+'</ellipse>'});
+const dusk='<svg '+W+'><defs>'+lg('s',['#1a0836','#6a1b6e','#ff5e6c','#ffb36b'],0,1)+lg('sea',['#4a1a5a','#1b0a2e','#0b0416'],0,1)+lg('sn',['#fff1a8','#ff8a4a'],0,1)+rg('sg','#ffb36b',.8)+lg('w',['#3b1556','#1a0a2e'],0,1)+'</defs>'
++'<rect width="400" height="470" fill="url(#s)"/>'+tw(34,0,250,'#fff',5)
++'<circle cx="200" cy="470" r="230" fill="url(#sg)">'+an('opacity','.6;1;.6',6,0)+'</circle>'
++'<circle cx="200" cy="470" r="80" fill="url(#sn)">'+an('cy','455;468;455',12,0)+'</circle>'+cl
++'<rect y="470" width="400" height="330" fill="url(#sea)"/>'+gl
++sine(492,3,1,7,'url(#w)','#ff9a7a',.5)+sine(535,5,-1,9,'url(#w)','#ff9a7a',.7)+sine(590,7,1,11,'url(#w)','#ff9a7a',.85)+sine(660,9,-1,13,'#14061f','#ff9a7a',.95)
++bird(160,110,30,0)+bird(200,150,36,-12)+bird(130,95,42,-22)+'</svg>';
+
+/* 5) RAINY city */
+let bl='',win='',x0=-10;
+for(let i=0;i<14;i++){const w=26+Q(i+1)*18,h=100+Q(i+4)*170,y=600-h;bl+='<rect x="'+f(x0)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" fill="#0a1226"/>';
+ for(let k=0;k<7;k++){const wx=x0+4+Q(i*9+k)*(w-10),wy=y+8+Q(i*5+k+2)*(h-16);if(Q(i*13+k)>.35)win+='<rect x="'+f(wx)+'" y="'+f(wy)+'" width="3" height="4" fill="'+(k%3?'#ffd27a':'#7fd0ff')+'" opacity=".8">'+(k%2?an('opacity','.8;.15;.8',3+Q(i+k)*6,-Q(i+k+3)*6):'')+'</rect>'}
+ x0+=w+Q(i+30)*6}
+let bk='';[['#ff9a4a',60,160,26],['#22d6ff',310,130,34],['#ff3fa6',150,70,20],['#ffd27a',250,230,22],['#22d6ff',30,300,30],['#ff3fa6',350,320,26],['#ffd27a',200,380,24],['#ff9a4a',100,430,20]].forEach((c,i)=>{bk+='<circle cx="'+c[1]+'" cy="'+c[2]+'" r="'+c[3]+'" fill="'+c[0]+'" opacity=".16">'+an('opacity','.08;.28;.08',4+i*.7,-i)+'</circle>'});
+let rain='';for(let i=0;i<64;i++){const x=Q(i+1)*440-20,d=.7+Q(i+3)*.7,b=-Q(i+5)*d,len=14+Q(i+7)*16;rain+='<g transform="translate('+f(x)+' '+f(Q(i+9)*800)+')"><animateTransform attributeName="transform" type="translate" values="'+f(x)+' -40;'+f(x-70)+' 840" dur="'+f(d)+'s" begin="'+f(b)+'s" repeatCount="indefinite"/><line x1="0" y1="0" x2="-3" y2="'+f(len)+'" stroke="#a9c6ff" stroke-opacity="'+f(.2+Q(i+11)*.35,2)+'" stroke-width="1.1" stroke-linecap="round"/></g>'}
+let rip='';for(let i=0;i<10;i++){const x=20+Q(i+2)*360,y=640+Q(i+8)*130,d=2.2+Q(i+4)*1.8,b=-Q(i+6)*d;rip+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="2" ry="1" fill="none" stroke="#bcd6ff" stroke-width="1" opacity="0">'+an('rx','2;28',d,b)+an('ry','.6;7',d,b)+an('opacity','.8;0',d,b)+'</ellipse>'}
+let refl='';[[60,'#ff9a4a'],[150,'#ff3fa6'],[250,'#ffd27a'],[310,'#22d6ff'],[30,'#22d6ff'],[200,'#ffd27a']].forEach((c,i)=>{refl+='<rect x="'+(c[0]-3)+'" y="605" width="6" height="170" fill="'+c[1]+'" opacity=".1">'+an('opacity','.05;.18;.05',3+i,-i)+'</rect>'});
+const rain_='<svg '+W+'><defs>'+lg('b',['#050a16','#0e1a33','#0a1428'],0,1)+lg('g',['#0b1428','#04070f'],0,1)+'</defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'+bk+bl+win
++'<rect y="600" width="400" height="200" fill="url(#g)"/>'+refl+rip+rain
++'<rect width="400" height="800" fill="#dfe9ff" opacity="0"><animate attributeName="opacity" values="0;0;.22;0;.1;0;0" keyTimes="0;.62;.64;.67;.69;.72;1" dur="12s" repeatCount="indefinite"/></rect></svg>';
+
+/* 6) EMBERS */
+let cr='';for(let c=0;c<5;c++){let pts='M'+f(40+c*80)+' 800',x=40+c*80,y=800;for(let k=0;k<5;k++){x+=(Q(c*9+k)-.5)*70;y-=24+Q(c*5+k+2)*40;pts+=' L'+f(x)+' '+f(y)}
+ cr+='<path d="'+pts+'" fill="none" stroke="#ff5a1a" stroke-width="6" stroke-opacity=".25" stroke-linecap="round" stroke-linejoin="round">'+an('stroke-opacity','.12;.4;.12',2.5+c*.6,-c)+'</path><path d="'+pts+'" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+an('opacity','.55;1;.55',2.5+c*.6,-c)+'</path>'}
+let sm='';for(let i=0;i<6;i++){const x=40+Q(i+1)*320,d=14+Q(i+3)*8;sm+='<circle cx="'+f(x)+'" cy="700" r="40" fill="#3a1812" opacity="0"><animate attributeName="cy" from="720" to="260" dur="'+f(d)+'s" begin="'+f(-Q(i+5)*d)+'s" repeatCount="indefinite"/>'+an('r','36;95',d,-Q(i+5)*d)+an('opacity','0;.32;0',d,-Q(i+5)*d)+'</circle>'}
+const emb='<svg '+W+'><defs>'+lg('b',['#050101','#1a0504','#3a0e06'],0,1)+rg('eg','#ff5a1a',.6)+rg('e2','#ffb347',.7)+'</defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'
++'<circle cx="200" cy="560" r="250" fill="url(#eg)">'+an('opacity','.55;1;.55',4,0)+'</circle><circle cx="200" cy="600" r="110" fill="url(#e2)">'+an('opacity','.4;.9;.4',3,0)+'</circle>'
++sm+'<path d="M0 700L50 660L90 690L150 640L210 690L270 650L330 690L370 660L400 685L400 800L0 800Z" fill="#080201"/>'+cr
++move(1,56,['#ffb347','#ff7a2e','#ffd98a','#ff5a1a'],.8,3,6,14,7,50)+'</svg>';
+
+/* 7) FROST */
+const cry=(x,y,s,d,b,seed)=>{let a='';for(let k=0;k<3;k++)a+='<g transform="rotate('+k*60+')"><line x1="-11" y1="0" x2="11" y2="0"/><path d="M-6 0L-9-4M-6 0L-9 4M6 0L9-4M6 0L9 4"/></g>';
+ return '<g transform="translate('+x+' '+y+') scale('+s+')"><animateTransform attributeName="transform" type="translate" values="'+x+' -30;'+(x+30)+' 300;'+(x-24)+' 560;'+(x+14)+' 840" dur="'+d+'s" begin="'+b+'s" repeatCount="indefinite"/><g stroke="#e3f6ff" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".85"><animateTransform attributeName="transform" type="rotate" values="0;360" dur="'+(8+seed)+'s" repeatCount="indefinite"/>'+a+'</g></g>'};
+let cc='';for(let i=0;i<10;i++){const d=14+Q(i+3)*10;cc+=cry(f(Q(i+1)*400),f(Q(i+12)*800),f(.8+Q(i+5)*.9,2),f(d),f(-Q(i+7)*d),i)}
+const frost='<svg '+W+'><defs>'+lg('b',['#050f22','#0b2a4a','#0a1d36'],0,1)+rg('m','#dff3ff',.7)+rg('h','#8fd8ff',.45)+'</defs>'
++'<rect width="400" height="800" fill="url(#b)"/>'+tw(60,0,480,'#e8f6ff',17)
++'<circle cx="110" cy="200" r="150" fill="url(#h)">'+an('opacity','.6;1;.6',8,0)+'</circle><circle cx="110" cy="200" r="48" fill="#eaf8ff"/><circle cx="96" cy="188" r="8" fill="#c4def0" opacity=".7"/><circle cx="124" cy="214" r="5" fill="#c4def0" opacity=".7"/>'
++'<path d="M0 620L60 540L110 600L170 500L230 590L290 530L350 595L400 560L400 800L0 800Z" fill="#0d2a4a"/>'
++'<path d="M170 500L150 530L170 524L190 536ZM60 540L46 566L60 560L74 570Z" fill="#eaf8ff" opacity=".8"/>'
++'<path d="M0 700L80 650L150 690L230 640L310 690L400 650L400 800L0 800Z" fill="#071a30"/>'
++move(0,54,['#ffffff','#dff3ff','#bfe8ff'],.9,3.2,8,16,31,40)+cc+'</svg>';
+
+return{petals,synthwave:synth,borealis:bor,dusk,rainy:rain_,embers:emb,frost};
+})());
+const NEW3=['royal','galaxy','emerald','petals','synthwave','borealis','dusk','rainy','embers','frost'];
+const artS=(k,ck)=>k==='custom'?art(k,ck):'url("data:image/svg+xml,'+encodeURIComponent((ART[k]||'').replace(/<animate(Transform)?\b[^>]*\/>/g,''))+'")';
 const SC=[...NEW3,...Object.keys(ART).filter(k=>!NEW3.includes(k))];
 const art=(k,ck)=>k==='custom'?'url("'+(localStorage.getItem(ck)||'')+'")':'url("data:image/svg+xml,'+encodeURIComponent(ART[k]||'')+'")';
 function pickImg(key,cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const sc=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);try{localStorage.setItem(key,c.toDataURL('image/jpeg',.8))}catch(e){toast('!');return}cb()};im.src=URL.createObjectURL(f)};i.click()}
@@ -762,7 +888,7 @@ $('pMenu').onclick=()=>openSheet(t('menu'),b=>{
 });
 function swatches(cur,ck,fn){
   const r=el('sw');
-  SC.forEach(k=>{const b=document.createElement('button');b.className='swb'+(k===cur?' act':'');b.style.backgroundImage=art(k,ck);b.setAttribute('aria-label',k);b.onclick=()=>fn(k);r.appendChild(b)});
+  SC.forEach(k=>{const b=document.createElement('button');b.className='swb'+(k===cur?' act':'');b.style.backgroundImage=artS(k,ck);b.setAttribute('aria-label',k);b.onclick=()=>fn(k);r.appendChild(b)});
   const c=document.createElement('button');c.className='swb'+(cur==='custom'?' act':'');c.textContent='＋';c.title=t('myImg');
   if(cur==='custom'&&localStorage.getItem(ck))c.style.backgroundImage=art('custom',ck);
   c.onclick=()=>pickImg(ck,()=>fn('custom'));r.appendChild(c);return r;
@@ -783,6 +909,29 @@ function openSettings(){
   });
 }
 
+/* ---- login video background (with sound until sign-in) ---- */
+const SCN=(()=>{
+let built=false,userMuted=false,raf=0;
+const vid=()=>document.getElementById('lvid'),btn=()=>document.getElementById('lsnd');
+function loop(){const v=vid(),c=document.getElementById('lbg');if(!v||!c)return;if(v.readyState>=2)c.getContext('2d').drawImage(v,0,0,256,144);raf=requestAnimationFrame(loop)}
+function snd(on){const v=vid();if(!v)return;v.muted=!on;btn().textContent=on?'🔊':'🔇'}
+function start(){
+  const c=document.getElementById('lscene');if(!c)return;
+  if(!built){
+    c.innerHTML='<canvas id="lbg" width="256" height="144"></canvas><video id="lvid" src="login-bg.mp4" autoplay loop playsinline webkit-playsinline preload="auto"></video>';
+    const lg=$('login');
+    const unlock=e=>{if(e.target.closest&&e.target.closest('#lsnd'))return;const v=vid();if(v&&v.muted&&!userMuted&&!lg.hidden){snd(true);v.play().catch(()=>{})}};
+    ['click','touchend','keydown'].forEach(n=>lg.addEventListener(n,unlock));
+    btn().onclick=()=>{const v=vid();userMuted=!v.muted;snd(v.muted);v.play().catch(()=>{})};
+    built=true;
+  }
+  const v=vid();userMuted=false;v.currentTime=0;v.muted=false;cancelAnimationFrame(raf);loop();
+  v.play().then(()=>snd(true)).catch(()=>{v.muted=true;btn().textContent='🔇';v.play().catch(()=>{})});
+}
+function stop(){cancelAnimationFrame(raf);const v=vid();if(v){v.pause();v.muted=true}}
+return{start,stop};
+})();
+
 /* ---- login / one device per account ---- */
 const AUTH_K='pauth',DEV_K='pdev';
 const getAuth=()=>{const v=ls(AUTH_K,null);return v&&v.u&&v.k?v:null};
@@ -792,14 +941,14 @@ async function api(path,body){
   let j={};try{j=await r.json()}catch(e){}
   return{ok:r.ok,s:r.status,j};
 }
-function showLogin(msg){a.pause();$('login').hidden=false;$('lerr').textContent=msg||'';$('lp').value=''}
+function showLogin(msg){a.pause();const w=$('login').hidden;$('login').hidden=false;$('lerr').textContent=msg||'';$('lp').value='';if(w)SCN.start()}
 $('lf').onsubmit=async e=>{
   e.preventDefault();
   const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p)return;
   const b=$('lb');b.disabled=true;$('lerr').textContent='';
   try{
     const r=await api('/login',{u,p,d:devId()});
-    if(r.ok){localStorage.setItem(AUTH_K,JSON.stringify({u:r.j.u,k:r.j.k}));$('login').hidden=true;$('lp').value=''}
+    if(r.ok){localStorage.setItem(AUTH_K,JSON.stringify({u:r.j.u,k:r.j.k}));$('login').hidden=true;SCN.stop();$('lp').value=''}
     else $('lerr').textContent=r.s===403?t('otherDev'):r.s===429?t('locked'):r.s>=500||r.s===404?t('noNet'):t('wrongCreds');
   }catch(err){$('lerr').textContent=t('noNet')}
   b.disabled=false;
