@@ -1525,8 +1525,8 @@ function revive(){
   zapSound();
 }
 a.addEventListener('play',()=>{clearTimeout(LIFE.tm);const was=LIFE.dead;LIFE.dead=false;LIFE.played=true;if(was)revive()});
-a.addEventListener('pause',()=>{clearTimeout(LIFE.tm);LIFE.pt=Date.now();LIFE.tm=setTimeout(()=>{ /* DEAD only after 4s of silence */
-  if(curId==null){LIFE.played=LIFE.dead=false}else if(a.paused&&LIFE.played)LIFE.dead=true},4000)});
+a.addEventListener('pause',()=>{clearTimeout(LIFE.tm);LIFE.pt=Date.now();LIFE.tm=setTimeout(()=>{ /* pulse drops and DEAD shows within 2s in total */
+  if(curId==null){LIFE.played=LIFE.dead=false}else if(a.paused&&LIFE.played)LIFE.dead=true},2000)});
 
 /* ---- ECG main theme: monitor + idle piano ---- */
 window.MM=(()=>{
