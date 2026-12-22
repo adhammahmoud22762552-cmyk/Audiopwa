@@ -1379,7 +1379,7 @@ function drawBeat(cv,dt,now){
   const dead=LIFE.dead,kk=dead?0:kick();
   cv.closest('.wg').classList.toggle('dead',dead);
   if(dead){VS.bi=VS.bpm=0;VS.life=0;VS.ph=.99;VS.bt=9}else{if(!VS.bpm)VS.bi=VS.bpm=77;if(!fading()){if(VS.from){VS.from=0;if(VS.bpm<70)VS.bi=VS.bpm=77}}if(fading()){VS.life=1;VS.from=VS.from||VS.bpm;VS.bpm=VS.from*fade();VS.bi=Math.round(VS.bpm);VS.amp=Math.min(VS.amp,fade())}else if(!kk){
-    if(!a.paused){const F=feel(dt,now);VS.bpm+=(F.bpm-VS.bpm)*Math.min(1,dt*3);VS.bi=Math.round(VS.bpm);VS.force=F.amp}
+    if(!a.paused){const F=feel(dt,now);VS.bpm+=(F.bpm-VS.bpm)*Math.min(1,dt*2);VS.bi=Math.round(VS.bpm);VS.force=F.amp}
     else{VS.force=0;bpmStep(now,dt)}
   }else{VS.life=1;VS.bi=VS.bpm=110+85*kk}}
   const step=.01,pxs=W/3.4*step;VS.acc+=dt;
@@ -1524,7 +1524,7 @@ function feel(dt,now){
     const speed=cl((FEEL.hits.length/4-.8)/3.7);
     k=cl(.65*loud+.35*speed*cl(abs*4));
   }else{loud=cl((VS.e-.15)*1.2);k=loud} /* browser can't read the audio: approximate */
-  FEEL.k+=(k-FEEL.k)*Math.min(1,dt*(k>FEEL.k?3.5:1.3));
+  FEEL.k+=(k-FEEL.k)*Math.min(1,dt*(k>FEEL.k?2:1.3));
   FEEL.loud+=(loud-FEEL.loud)*Math.min(1,dt*(loud>FEEL.loud?6:2));
   return{bpm:70+130*FEEL.k,amp:.28+.95*FEEL.loud};
 }
@@ -1623,7 +1623,7 @@ window.MM=(()=>{
     }else if(st==='play'){
       energy(ts,dt);
       const F=feel(dt,ts);
-      bpm+=(F.bpm-bpm)*Math.min(1,dt*3);amp=F.amp;
+      bpm+=(F.bpm-bpm)*Math.min(1,dt*2);amp=F.amp;
     }else if(st==='idle'){
       if(ts>nx){nx=ts+900+Math.random()*900;idle=Math.max(70,Math.min(90,idle+Math.round(Math.random()*8-4)))}
       bpm+=(idle-bpm)*Math.min(1,dt*2);bpm=Math.max(70,Math.min(90,bpm));amp=.8;
