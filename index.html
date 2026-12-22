@@ -261,6 +261,22 @@ html[data-beat="1"] #pl{background:#000!important}
 .mb1{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,#46ff9a55,#0000)}
 .mk{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#222);box-shadow:0 1px 2px #000}
 .mk.r{background:radial-gradient(circle at 35% 30%,#ff6b6b,#8a1b1b)}
+/* ---- ECG main theme ---- */
+[data-main=ecg] .empty{background:#020b09cc;border-radius:18px;padding:24px 16px;color:#b9dccb}
+[data-main=ecg]{--bg:#02100c;--sf:#07261d;--ac:#46ff9a;--tx:#eafff4;--mu:#86bfa6;--on:#02100c}
+#mm{margin:2px 14px 8px;flex:none;height:clamp(170px,29vh,260px);border-radius:22px;padding:9px;background:linear-gradient(160deg,#454c57,#1c2027 55%,#0f1115);box-shadow:0 14px 34px #000c,0 0 34px #46ff9a2e,inset 0 1px 0 #fff3;direction:ltr}
+.mms{position:relative;width:100%;height:100%;border-radius:14px;overflow:hidden;color:#46ff9a;font-family:monospace;background:linear-gradient(#46ff9a17 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#46ff9a17 1px,transparent 1px) 0 0/22px 22px,radial-gradient(ellipse at 50% 45%,#05200f,#010704 78%);box-shadow:inset 0 0 26px #000}
+.mms canvas{position:absolute;left:0;bottom:0;width:100%;height:72%}
+.mmh{position:absolute;top:9px;left:12px;font:700 .72rem monospace;letter-spacing:.14em;opacity:.85}
+.mmn{position:absolute;top:6px;right:12px;text-shadow:0 0 12px currentColor}
+.mmn i{display:inline-block;font-style:normal}.mmn i.hb{animation:hb .35s ease-out}
+.mmn b{font-size:2.3rem;line-height:1}.mmn small{opacity:.75}
+.mmd{position:absolute;left:0;right:0;top:27%;text-align:center;font:900 3.2rem/1 monospace;letter-spacing:.22em;color:#ff3b4e;text-shadow:0 0 18px #ff2d44,0 0 40px #ff2d44;animation:mmd 1s ease-in-out infinite alternate}
+@keyframes mmd{to{opacity:.45}}
+#mmp{position:absolute;left:8px;top:28px;padding:3px 9px;font-size:1rem;background:#ffffff14}
+#mmp.off{opacity:.45;text-decoration:line-through}
+#mm.dead .mms{color:#ff4d5e;background-color:#1a0306;background-image:linear-gradient(#ff4d5e1c 1px,transparent 1px),linear-gradient(90deg,#ff4d5e1c 1px,transparent 1px);background-size:22px 22px}
+#mm.dead{box-shadow:0 14px 34px #000c,0 0 38px #ff2d4455,inset 0 1px 0 #fff3}
 </style>
 </head>
 <body>
@@ -271,6 +287,7 @@ html[data-beat="1"] #pl{background:#000!important}
     <div class="icons"><button class="ic" id="bSet">⚙</button><button class="ic" id="bPl">♫</button><button class="ic" id="bFav">♥</button></div>
   </header>
   <div class="bar"><button class="pri" id="add" data-i="add"></button><button id="addDir" data-i="addDir"></button><input type="search" id="q"></div>
+  <div id="mm" hidden><div class="mms"><canvas id="mmc"></canvas><span class="mmh">ECG · II</span><button id="mmp" aria-label="piano">🎹</button><div class="mmn"><i id="mmh">♥</i> <b id="mmV">75</b> <small>BPM</small></div><div class="mmd" id="mmd" hidden>DEAD</div></div></div>
   <div class="vrow"><div class="vl"><button class="sm" id="backBtn" hidden></button><span id="vt"></span></div><button class="sm dng" id="delPl" data-i="delPl" hidden></button></div>
   <button id="permBar" hidden></button>
   <div id="list"></div>
@@ -707,6 +724,25 @@ const NEW3=['royal','galaxy','emerald','petals','synthwave','borealis','dusk','r
 const artS=(k,ck)=>k==='custom'?art(k,ck):'url("data:image/svg+xml,'+encodeURIComponent((ART[k]||'').replace(/<animate(Transform)?\b[^>]*\/>/g,''))+'")';
 const SC=[...NEW3,...Object.keys(ART).filter(k=>!NEW3.includes(k))];
 const art=(k,ck)=>k==='custom'?'url("'+(localStorage.getItem(ck)||'')+'")':'url("data:image/svg+xml,'+encodeURIComponent(ART[k]||'')+'")';
+/* ECG theme background: main screen only, so it stays out of SC */
+ART.ecg=(()=>{
+  const an=(a,v,d,b)=>'<animate attributeName="'+a+'" values="'+v+'" dur="'+d+'s" begin="'+b+'s" repeatCount="indefinite"/>';
+  let hex='',dna='',dots='';
+  for(let r=0;r<22;r++)for(let c=0;c<9;c++){const x=c*48+(r%2?24:0),y=r*40;hex+='M'+x+' '+(y-26)+'l22 13v26l-22 13l-22-13v-26z'}
+  for(const [cx,ph] of [[30,0],[370,1.6]])for(let i=0;i<30;i++){const y=14+i*27,b=-(i*.28+ph),xs=(cx-22)+';'+(cx+22)+';'+(cx-22),ys=(cx+22)+';'+(cx-22)+';'+(cx+22);
+    dna+='<line y1="'+y+'" y2="'+y+'" stroke="#2fd6c0" stroke-opacity=".3" stroke-width="1.5">'+an('x1',xs,5,b)+an('x2',ys,5,b)+'</line><circle cy="'+y+'" r="4.5" fill="#46ff9a">'+an('cx',xs,5,b)+'</circle><circle cy="'+y+'" r="4.5" fill="#2fd6ff">'+an('cx',ys,5,b)+'</circle>'}
+  for(let i=0;i<40;i++){const q=n=>Math.abs(Math.sin(i*91.7+n)*43758.5)%1,x=(q(1)*400).toFixed(0),d=(9+q(2)*12).toFixed(1),b=(-q(3)*d).toFixed(1);
+    dots+='<circle cx="'+x+'" cy="820" r="'+(1+q(4)*2).toFixed(1)+'" fill="#9fffd0" opacity=".6">'+an('cy','820;-20',d,b)+'</circle>'}
+  const heart='M200 640C60 550 50 440 122 414C164 400 192 426 200 456C208 426 236 400 278 414C350 440 340 550 200 640Z';
+  let rings='';for(let i=0;i<3;i++)rings+='<circle cx="200" cy="510" r="60" fill="none" stroke="#46ff9a" stroke-width="2" opacity="0">'+an('r','90;260',4.5,-i*1.5)+an('opacity','.55;0',4.5,-i*1.5)+'</circle>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03121f"/><stop offset=".55" stop-color="#05302a"/><stop offset="1" stop-color="#020b09"/></linearGradient><radialGradient id="h"><stop offset="0" stop-color="#46ff9a" stop-opacity=".5"/><stop offset="1" stop-color="#46ff9a" stop-opacity="0"/></radialGradient></defs>'
+    +'<rect width="400" height="800" fill="url(#g)"/><path d="'+hex+'" fill="none" stroke="#3affb0" stroke-opacity=".09"/>'
+    +'<circle cx="200" cy="510" r="200" fill="url(#h)">'+an('opacity','.5;1;.5',1.6,0)+'</circle>'+rings
+    +'<path d="'+heart+'" fill="#46ff9a" fill-opacity=".1" stroke="#46ff9a" stroke-width="3"/>'
+    +'<path d="M70 520H150l14-28 20 70 22-104 20 84 14-22H330" fill="none" stroke="#eafff4" stroke-width="3" stroke-linejoin="round" stroke-dasharray="120 380">'+an('stroke-dashoffset','500;0',2.4,0)+'</path>'
+    +dna+dots+'</svg>';
+})();
+
 function pickImg(key,cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const im=new Image();im.onload=()=>{const sc=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);try{localStorage.setItem(key,c.toDataURL('image/jpeg',.8))}catch(e){toast('!');return}cb()};im.src=URL.createObjectURL(f)};i.click()}
 const EXT=/\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|amr|mka|weba|3gp)$/i;
 const lb=(k,d)=>{const v=localStorage.getItem(k);return v===null?d:v==='1'};
@@ -749,7 +785,7 @@ function applyLook(){
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   $('q').placeholder=t('search');$('lu').placeholder=t('user');$('lp').placeholder=t('pass');$('bSet').title=t('settings');$('bPl').title=t('playlists');$('bFav').title=t('fav');
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(h).getPropertyValue('--bg').trim();
-  render();syncNow();
+  render();syncNow();if(window.MM)MM.sync();
 }
 
 /* ---- adding files ---- */
@@ -1119,7 +1155,7 @@ $('pQ').onclick=openQueue;
 $('pMenu').onclick=()=>{if(curId!=null)songMenu(curId,{player:true})};
 function swatches(cur,ck,fn){
   const r=el('sw');
-  SC.forEach(k=>{const b=document.createElement('button');b.className='swb'+(k===cur?' act':'');b.style.backgroundImage=artS(k,ck);b.setAttribute('aria-label',k);b.onclick=()=>fn(k);r.appendChild(b)});
+  (ck==='bgMain'?['ecg',...SC]:SC).forEach(k=>{const b=document.createElement('button');b.className='swb'+(k===cur?' act':'');b.style.backgroundImage=artS(k,ck);b.setAttribute('aria-label',k);if(k==='ecg')b.textContent='♥';b.onclick=()=>fn(k);r.appendChild(b)});
   const c=document.createElement('button');c.className='swb'+(cur==='custom'?' act':'');c.textContent='＋';c.title=t('myImg');
   if(cur==='custom'&&localStorage.getItem(ck))c.style.backgroundImage=art('custom',ck);
   c.onclick=()=>pickImg(ck,()=>fn('custom'));r.appendChild(c);return r;
@@ -1265,7 +1301,7 @@ function tapAudio(){
     SRC=AC.createMediaStreamSource(new MediaStream(tr));SRC.connect(AN);TAPPED=true;VS.sil=0;
   }catch(e){TAPPED=false}
 }
-function wakeAudio(){if(!reactive())return;if(setupAnalyser()&&AC.state==='suspended')AC.resume().catch(()=>{});tapAudio()}
+function wakeAudio(){if(!reactive()&&mainT!=='ecg')return;if(setupAnalyser()&&AC.state==='suspended')AC.resume().catch(()=>{});tapAudio()}
 a.addEventListener('playing',wakeAudio);
 /* --- visual loop --- */
 const VS={lv:new Float32Array(64),e:0,b:0,life:0,bpm:60,ph:0,bt:9,amp:0,tr:[],acc:0,sil:0,t0:0,txt:0};
@@ -1443,6 +1479,114 @@ addEventListener('online',()=>{if(getAuth())gate()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getAuth())gate()});
 
 if(!window.renderWidget)window.renderWidget=()=>{};
+
+/* ---- ECG main theme: monitor + idle piano ---- */
+window.MM=(()=>{
+  /* soft synthesized piano (original little loop, no audio file, works offline) */
+  let ctx=null,out=null,timer=0,next=0,n=0,want=false,muted=lb('pmmMute',false);
+  const CH=[[48,64,67,72,76,72,67,64],[45,64,69,72,76,72,69,64],[41,65,69,72,77,72,69,65],[43,62,67,71,74,71,67,62]];
+  const STEP=.4;
+  function note(m,at,vol,len){
+    const f=440*Math.pow(2,(m-69)/12);
+    [[1,1],[2,.32],[3,.12]].forEach(([h,g])=>{
+      const o=ctx.createOscillator(),e=ctx.createGain();o.type='sine';o.frequency.value=f*h;
+      e.gain.setValueAtTime(0,at);e.gain.linearRampToValueAtTime(vol*g,at+.008);e.gain.exponentialRampToValueAtTime(.0001,at+len/h);
+      o.connect(e);e.connect(out);o.start(at);o.stop(at+len/h+.05);
+    });
+  }
+  function sched(){
+    while(next<ctx.currentTime+.3){
+      const c=CH[Math.floor(n/8)%CH.length],i=n%8;
+      note(c[i],next,i?.11:.14,i?1.5:2.8);
+      next+=STEP;n++;
+    }
+  }
+  function pianoOn(){
+    if(timer)return;
+    try{
+      ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+      if(ctx.state!=='running'){ctx.resume().catch(()=>{});return}
+      out=ctx.createGain();out.gain.value=.8;out.connect(ctx.destination);
+      next=ctx.currentTime+.05;n=0;sched();timer=setInterval(sched,100);
+    }catch(e){}
+  }
+  function pianoOff(){
+    if(!timer)return;
+    clearInterval(timer);timer=0;
+    const o=out;o.gain.setTargetAtTime(0,ctx.currentTime,.03);setTimeout(()=>o.disconnect(),250);
+  }
+  /* state: idle (nothing played yet) / play / dead (song stopped) */
+  let played=false,pausedAt=0;
+  const state=()=>{
+    if(curId==null)played=false;
+    if(curId!=null&&!a.paused&&!a.ended){played=true;pausedAt=0;return 'play'}
+    if(!played)return 'idle';
+    pausedAt=pausedAt||Date.now();
+    return Date.now()-pausedAt>500?'dead':'play'; /* short gap between songs is not death */
+  };
+  function piano(){
+    want=mainT==='ecg'&&!muted&&!document.hidden&&$('login').hidden&&!$('splash')&&a.paused&&state()==='idle';
+    want?pianoOn():pianoOff();
+  }
+  a.addEventListener('play',()=>{played=true;pianoOff()});
+  ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(want&&ctx&&ctx.state!=='running')ctx.resume().then(piano).catch(()=>{})},true));
+  document.addEventListener('visibilitychange',piano);
+  setInterval(piano,250);
+  $('mmp').classList.toggle('off',muted);
+  $('mmp').onclick=()=>{muted=!muted;localStorage.setItem('pmmMute',muted?1:0);$('mmp').classList.toggle('off',muted);piano()};
+
+  /* trace */
+  let raf=0,t0=0,bpm=78,idle=78,nx=0,ph=0,bt=9,acc=0,txt=0,amp=.8,tr=[];const wf=new Uint8Array(256);
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    const dt=Math.min(.1,t0?(ts-t0)/1000:.016);t0=ts;
+    if(plOpen())return;
+    const st=state(),dead=st==='dead';
+    if(st==='play'){
+      energy(ts,dt);
+      let k=VS.e*.7; /* fallback when the browser can't tap the audio */
+      if(AN&&TAPPED){ /* real loudness (RMS) of the song */
+        AN.getByteTimeDomainData(wf);let q=0;for(let i=0;i<wf.length;i++){const x=(wf[i]-128)/128;q+=x*x}
+        k=Math.pow(Math.max(0,Math.min(1,(Math.sqrt(q/wf.length)-.02)/.36)),.8);
+      }
+      bpm+=(70+130*k-bpm)*Math.min(1,dt*2.5);
+      amp=.65+.45*k;
+    }else if(st==='idle'){
+      if(ts>nx){nx=ts+900+Math.random()*900;idle=Math.max(70,Math.min(90,idle+Math.round(Math.random()*8-4)))}
+      bpm+=(idle-bpm)*Math.min(1,dt*2);bpm=Math.max(70,Math.min(90,bpm));amp=.8;
+    }
+    const cv=$('mmc'),d=fit(cv),c=cv.getContext('2d'),W=cv.width,H=cv.height;
+    if(!W)return;
+    const step=.01,pxs=W/3.4*step;acc+=dt;
+    while(acc>=step){
+      acc-=step;let v=0;
+      if(!dead){
+        ph+=step*bpm/60;
+        if(ph>=1){ph-=1;bt=0;const h=$('mmh');h.classList.remove('hb');void h.offsetWidth;h.classList.add('hb')}
+        const D=Math.min(.62,60/bpm*.62);if(bt<D)v=ecg(bt/D)*amp;bt+=step;
+      }else{bt=9;ph=.99}
+      tr.push(v);
+    }
+    const len=Math.ceil(W/pxs)+2;while(tr.length>len)tr.shift();while(tr.length<len)tr.unshift(0);
+    const col=dead?'#ff4d5e':'#46ff9a',g=c.createLinearGradient(0,0,W,0);
+    g.addColorStop(0,rgba(col,0));g.addColorStop(.5,rgba(col,.6));g.addColorStop(1,rgba(col,1));
+    c.clearRect(0,0,W,H);c.strokeStyle=g;c.lineWidth=2.6*d;c.lineJoin='round';c.shadowColor=col;c.shadowBlur=12*d;c.beginPath();
+    let lx=0,ly=0;
+    tr.forEach((v,i)=>{lx=W-6*d-(tr.length-1-i)*pxs;ly=Math.max(3*d,Math.min(H-3*d,H*.66-v*H*.55));i?c.lineTo(lx,ly):c.moveTo(lx,ly)});
+    c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(lx,ly,3.4*d,0,7);c.fill();
+    if(ts-txt>150){
+      txt=ts;$('mm').classList.toggle('dead',dead);$('mmd').hidden=!dead;$('mmp').hidden=st!=='idle';
+      $('mmV').textContent=dead?0:Math.round(bpm);
+    }
+  }
+  function sync(){
+    const on=mainT==='ecg';$('mm').hidden=!on;
+    if(on&&!raf){t0=0;raf=requestAnimationFrame(frame);if(!a.paused)wakeAudio()}
+    else if(!on&&raf){cancelAnimationFrame(raf);raf=0}
+    piano();
+  }
+  return{sync};
+})();
 
 /* ---- start ---- */
 if('serviceWorker' in navigator&&!NAT)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
