@@ -1328,8 +1328,8 @@ function energy(now,dt){
   const playing=!a.paused&&!a.ended&&curId!=null;let e=0,b=0;
   if(playing&&AN&&TAPPED){
     AN.getByteFrequencyData(FD);let s=0,sb=0;for(let i=0;i<FD.length;i++){s+=FD[i];if(i<8)sb+=FD[i]}
-    if(s>0){VS.sil=0;e=Math.min(1,s/FD.length/255*2.8);b=Math.min(1,sb/8/255*1.35)}
-    else{VS.sil+=dt;if(VS.sil>2.5)TAPPED=false}
+    if(s>0){VS.sil=0;VS.heard=true;e=Math.min(1,s/FD.length/255*2.8);b=Math.min(1,sb/8/255*1.35)}
+    else{VS.sil+=dt;if(VS.sil>2.5&&!VS.heard)TAPPED=false}
   }else if(playing){const q=now/1000;e=.45+.2*Math.sin(q*1.7)+.13*Math.sin(q*4.3+1)+.07*Math.sin(q*9.1);b=Math.max(0,Math.sin(q*6.8))*.7+.2}
   VS.e+=(e-VS.e)*Math.min(1,dt*7);VS.b+=(b-VS.b)*Math.min(1,dt*14);
   VS.life+=((playing?1:0)-VS.life)*Math.min(1,dt*(playing?6:4));
@@ -1337,6 +1337,8 @@ function energy(now,dt){
 function fit(cv){const d=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}return d}
 function rgba(hex,al){const m=/^#?([0-9a-f]{6})$/i.exec((hex||'').trim());if(!m)return 'rgba(255,255,255,'+al+')';const n=parseInt(m[1],16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+al+')'}
 const ecg=u=>{const g=(m,s,h)=>h*Math.exp(-Math.pow((u-m)/s,2));return g(.12,.035,.13)+g(.27,.012,-.14)+g(.30,.013,1)+g(.335,.014,-.28)+g(.56,.06,.24)};
+/* one 10ms slice of the trace: keep its highest point so the thin R spike is never skipped */
+const beatV=(t,D)=>{let m=0;for(let i=0;i<8;i++){const u=(t+i*.00125)/D;if(u<1){const x=ecg(u);if(Math.abs(x)>Math.abs(m))m=x}}return m};
 function drawPulse(cv,dt,now){
   const d=fit(cv),c=cv.getContext('2d'),W=cv.width,H=cv.height,N=64,cx=W/2,cy=H/2;
   const col=getComputedStyle($('pl')).getPropertyValue('--pac').trim()||'#fff';
@@ -1376,11 +1378,14 @@ function drawBeat(cv,dt,now){
   const col=LIFE.dead?'#ff4d5e':wgT==='monitor'?'#46ff9a':(getComputedStyle($('pl')).getPropertyValue('--pac').trim()||'#fff');
   const dead=LIFE.dead,kk=dead?0:kick();
   cv.closest('.wg').classList.toggle('dead',dead);
-  if(dead){VS.bi=VS.bpm=0;VS.life=0;VS.ph=.99;VS.bt=9}else{if(!VS.bpm)VS.bi=VS.bpm=77;if(!fading()){if(VS.from){VS.from=0;if(VS.bpm<70)VS.bi=VS.bpm=77}}if(fading()){VS.life=1;VS.from=VS.from||VS.bpm;VS.bpm=VS.from*fade();VS.bi=Math.round(VS.bpm);VS.amp=Math.min(VS.amp,fade())}else if(!kk)bpmStep(now,dt);else{VS.life=1;VS.bi=VS.bpm=110+85*kk}}
+  if(dead){VS.bi=VS.bpm=0;VS.life=0;VS.ph=.99;VS.bt=9}else{if(!VS.bpm)VS.bi=VS.bpm=77;if(!fading()){if(VS.from){VS.from=0;if(VS.bpm<70)VS.bi=VS.bpm=77}}if(fading()){VS.life=1;VS.from=VS.from||VS.bpm;VS.bpm=VS.from*fade();VS.bi=Math.round(VS.bpm);VS.amp=Math.min(VS.amp,fade())}else if(!kk){
+    if(!a.paused){const F=feel(dt,now);VS.bpm+=(F.bpm-VS.bpm)*Math.min(1,dt*3);VS.bi=Math.round(VS.bpm);VS.force=F.amp}
+    else{VS.force=0;bpmStep(now,dt)}
+  }else{VS.life=1;VS.bi=VS.bpm=110+85*kk}}
   const step=.01,pxs=W/3.4*step;VS.acc+=dt;
   while(VS.acc>=step){VS.acc-=step;if(dead){VS.tr.push(0);continue}VS.ph+=step*VS.bpm/60;
-    if(VS.ph>=1){VS.ph-=1;VS.bt=0;VS.amp=.5+.5*Math.min(1,VS.b*1.1+VS.e*.5);if((VS.bi||0)>=150&&VS.life>.5){VS.k=Math.min(1,((VS.bi||150)-145)/40);VS.amp=Math.min(1.3,VS.amp*(1.2+.25*VS.k));shake(VS.k)}if(VS.life>.5){const h=document.querySelector('.bpm i');if(h){h.classList.remove('hb');void h.offsetWidth;h.classList.add('hb')}}}
-    const D=Math.min(.62,60/VS.bpm*.62);let v=VS.bt<D?ecg(VS.bt/D)*VS.amp:0;VS.bt+=step;
+    if(VS.ph>=1){VS.ph-=1;VS.bt=0;VS.amp=VS.force||.5+.5*Math.min(1,VS.b*1.1+VS.e*.5);if((VS.bi||0)>=150&&VS.life>.5){VS.k=Math.min(1,((VS.bi||150)-145)/40);VS.amp=Math.min(1.3,VS.amp*(1.2+.25*VS.k));shake(VS.k)}if(VS.life>.5){const h=document.querySelector('.bpm i');if(h){h.classList.remove('hb');void h.offsetWidth;h.classList.add('hb')}}}
+    const D=Math.min(.62,60/VS.bpm*.62);let v=beatV(VS.bt,D)*VS.amp;VS.bt+=step;
     VS.tr.push(Math.min(1.35,v*(1+.6*kk)+(Math.random()-.5)*.012)*VS.life);
   }
   const n=Math.ceil(W/pxs)+2;while(VS.tr.length>n)VS.tr.shift();while(VS.tr.length<n)VS.tr.unshift(0);
@@ -1499,6 +1504,32 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getAuth()
 
 if(!window.renderWidget)window.renderWidget=()=>{};
 
+/* ---- song feel: loudness + how fast the hits come, shared by both pulse screens ---- */
+const FEEL={k:0,loud:0,lo:1,hi:0,avg:0,hits:[],last:0,prev:new Uint8Array(128),wave:new Uint8Array(256)};
+const cl=v=>Math.max(0,Math.min(1,v));
+function feel(dt,now){
+  let k,loud;
+  if(AN&&TAPPED){
+    AN.getByteTimeDomainData(FEEL.wave);let q=0;for(let i=0;i<256;i++){const x=(FEEL.wave[i]-128)/128;q+=x*x}
+    const rms=Math.sqrt(q/256);
+    /* loud = how loud it is at all + how loud compared with the rest of this song */
+    FEEL.hi=Math.max(rms,FEEL.hi-dt*.008);FEEL.lo=Math.min(rms,FEEL.lo+dt*.008);
+    const abs=cl((rms-.02)/.33),rel=cl((rms-FEEL.lo)/Math.max(.12,FEEL.hi-FEEL.lo));
+    loud=rms<.012?0:.6*abs+.4*rel;
+    /* a hit = a sudden rise in the spectrum (drum, note, syllable) */
+    let flux=0;for(let i=0;i<128;i++){flux+=Math.max(0,FD[i]-FEEL.prev[i]);FEEL.prev[i]=FD[i]}flux/=128;
+    if(flux>FEEL.avg*1.5+3&&now-FEEL.last>130){FEEL.hits.push(now);FEEL.last=now}
+    FEEL.avg+=(flux-FEEL.avg)*Math.min(1,dt*2);
+    while(FEEL.hits.length&&now-FEEL.hits[0]>4000)FEEL.hits.shift();
+    const speed=cl((FEEL.hits.length/4-.8)/3.7);
+    k=cl(.65*loud+.35*speed*cl(abs*4));
+  }else{loud=cl((VS.e-.15)*1.2);k=loud} /* browser can't read the audio: approximate */
+  FEEL.k+=(k-FEEL.k)*Math.min(1,dt*(k>FEEL.k?3.5:1.3));
+  FEEL.loud+=(loud-FEEL.loud)*Math.min(1,dt*(loud>FEEL.loud?6:2));
+  return{bpm:70+130*FEEL.k,amp:.28+.95*FEEL.loud};
+}
+a.addEventListener('loadstart',()=>{FEEL.lo=1;FEEL.hi=FEEL.avg=FEEL.k=FEEL.loud=0;FEEL.hits=[];FEEL.prev.fill(0);VS.heard=false});
+
 /* ---- life / death / revive: shared by the main monitor and the player pulse widgets ---- */
 const LIFE={played:false,dead:false,at:0,tm:0,ctx:null};
 const fading=()=>LIFE.played&&!LIFE.dead&&a.paused&&curId!=null; /* stopped, not dead yet */
@@ -1580,7 +1611,7 @@ window.MM=(()=>{
   $('mmp').onclick=()=>{muted=!muted;localStorage.setItem('pmmMute',muted?1:0);$('mmp').classList.toggle('off',muted);piano()};
 
   /* trace */
-  let raf=0,t0=0,bpm=78,idle=78,nx=0,ph=0,bt=9,acc=0,txt=0,amp=.8,tr=[],from=0;const wf=new Uint8Array(256);
+  let raf=0,t0=0,bpm=78,idle=78,nx=0,ph=0,bt=9,acc=0,txt=0,amp=.8,tr=[],from=0;
   function frame(ts){
     raf=requestAnimationFrame(frame);
     const dt=Math.min(.1,t0?(ts-t0)/1000:.016);t0=ts;
@@ -1591,13 +1622,8 @@ window.MM=(()=>{
       from=from||bpm;bpm=from*fade();amp=.9*fade();
     }else if(st==='play'){
       energy(ts,dt);
-      let k=VS.e*.7; /* fallback when the browser can't tap the audio */
-      if(AN&&TAPPED){ /* real loudness (RMS) of the song */
-        AN.getByteTimeDomainData(wf);let q=0;for(let i=0;i<wf.length;i++){const x=(wf[i]-128)/128;q+=x*x}
-        k=Math.pow(Math.max(0,Math.min(1,(Math.sqrt(q/wf.length)-.02)/.36)),.8);
-      }
-      bpm+=(70+130*k-bpm)*Math.min(1,dt*2.5);
-      amp=.65+.45*k;
+      const F=feel(dt,ts);
+      bpm+=(F.bpm-bpm)*Math.min(1,dt*3);amp=F.amp;
     }else if(st==='idle'){
       if(ts>nx){nx=ts+900+Math.random()*900;idle=Math.max(70,Math.min(90,idle+Math.round(Math.random()*8-4)))}
       bpm+=(idle-bpm)*Math.min(1,dt*2);bpm=Math.max(70,Math.min(90,bpm));amp=.8;
@@ -1613,7 +1639,7 @@ window.MM=(()=>{
       if(!dead){
         ph+=step*bpm/60;
         if(ph>=1){ph-=1;bt=0;const h=$('mmh');h.classList.remove('hb');void h.offsetWidth;h.classList.add('hb')}
-        const D=Math.min(.62,60/bpm*.62);if(bt<D)v=Math.min(1.15,ecg(bt/D)*amp);bt+=step;
+        const D=Math.min(.62,60/bpm*.62);v=Math.min(1.15,beatV(bt,D)*amp);bt+=step;
       }else{bt=9;ph=.99}
       tr.push(v);
     }
