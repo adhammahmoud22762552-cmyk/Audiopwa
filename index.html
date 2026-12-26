@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-main="teal" data-play="sunset">
 <head>
 <meta charset="utf-8">
-<title>مشغل الصوت</title>
+<title>VYBE</title><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2a2e">
 <link rel="manifest" href="manifest.json">
@@ -292,14 +292,32 @@ html[data-beat="1"] #pl{background:#000!important}
 #zapfx.lite svg{opacity:.45}
 @keyframes flashl{0%{opacity:.4}25%{opacity:.08}45%{opacity:.25}100%{opacity:0}}
 @keyframes flash{0%{opacity:1}12%{opacity:.15}20%{opacity:.95}34%{opacity:.1}42%{opacity:.6}100%{opacity:0}}
+#splash .tag{letter-spacing:.14em;font-size:1rem;color:#c9b6ff;animation-delay:1.6s}
+#rep{position:relative}#rep.one::after{content:"1";position:absolute;inset:0;display:grid;place-items:center;font:800 .6rem system-ui}
+#vid,#def{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 14px}
+#vid[hidden],#def[hidden]{display:none}#def{z-index:80;justify-content:center;text-align:center}
+.vh{display:flex;gap:8px;align-items:center}.vh b{flex:1}#vq{padding:10px;border-radius:12px;border:0;background:var(--sf);color:var(--tx)}
+#vl{flex:1;overflow:auto}#vp{width:100%;max-height:45vh;background:#000;border-radius:12px}
+body.vopen #sheet{z-index:70}body.vopen #toast{z-index:75}
+#ask{position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:24px}
+#ask[hidden]{display:none}#ask form{width:100%;max-width:340px;display:grid;gap:12px;text-align:center}
+#an{padding:12px;border-radius:12px;border:0;background:var(--sf);color:var(--tx);font:inherit;text-align:center}#ae{min-height:1.3em}
+[data-main=veil]{--bg:#141016;--sf:#2a2230;--ac:#d9b8e8;--tx:#f8f2fb;--mu:#c3b4cb;--on:#1a121f}
+[data-main=veil] .empty{background:#141016d9;border-radius:18px;padding:20px 16px;color:#f8f2fb}[data-main=veil] .empty .mu{color:#e3d6ea}[data-main=veil] body{text-shadow:0 1px 4px #000c}
+#fx{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
+#fx .sh{position:absolute;top:-20%;bottom:-20%;left:0;width:45%;background:linear-gradient(90deg,#0000,#ffffff55,#f3d9ff40,#0000);transform:translateX(-160%) skewX(-18deg);animation:sh 1.6s ease-in-out forwards}
+@keyframes sh{to{transform:translateX(330%) skewX(-18deg)}}
+#fx .pt{position:absolute;top:-12px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#ffe3f0,#e9a9cd);opacity:0;animation:pt linear forwards}
+@keyframes pt{10%{opacity:.95}80%{opacity:.8}to{transform:translate(var(--x),105vh) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#fx{display:none}}
 </style>
 </head>
 <body>
-<div id="splash"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div class="by" data-i="by"></div><div class="nm">ادهم</div><div class="sub">ADHAM</div></div>
+<div id="splash"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div class="by" data-i="by"></div><div class="nm">ادهم</div><div class="sub">ADHAM</div><div class="sub tag" dir="ltr">feel good any time</div></div>
 
 <div id="app">
   <header class="top"><h1 data-i="title"></h1>
-    <div class="icons"><button class="ic" id="bSet">⚙</button><button class="ic" id="bPl">♫</button><button class="ic" id="bFav">♥</button></div>
+    <div class="icons"><button class="ic" id="bVid" aria-label="video">🎬</button><button class="ic" id="bSet">⚙</button><button class="ic" id="bPl">♫</button><button class="ic" id="bFav">♥</button></div>
   </header>
   <div class="bar"><button class="pri" id="add" data-i="add"></button><button id="addDir" data-i="addDir"></button><input type="search" id="q"></div>
   <div id="mm" hidden><div class="mms"><canvas id="mmc"></canvas><span class="mmh">ECG · II</span><button id="mmp" aria-label="piano">🎹</button><div class="mmn"><i id="mmh">♥</i> <b id="mmV">75</b> <small>BPM</small></div><div class="mmd" id="mmd" hidden>DEAD</div></div></div>
@@ -315,12 +333,13 @@ html[data-beat="1"] #pl{background:#000!important}
     <div class="wg" id="wg" data-s="disc"></div>
     <div id="pTitle"></div><div id="pSub"></div>
     <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
-    <div class="ctl"><button id="shuf">⤮</button><button id="prev">⏮</button><button class="big" id="play">▶</button><button id="next">⏭</button><button id="rep" title="repeat all"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button><button id="rep1" title="repeat one"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z"/></svg></button></div>
+    <div class="ctl"><button id="shuf">⤮</button><button id="prev">⏮</button><button class="big" id="play">▶</button><button id="next">⏭</button><button id="rep" title="repeat all"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button></div>
   </div>
   <div class="pbot"><button id="pFav">♡</button><div class="pg"><button id="pQ" aria-label="queue"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2v6h6M9 12h8M9 15.5h8M9 19h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button><button id="pMenu" aria-label="menu">☰</button></div></div>
 </div>
 
 <div id="sheet"><div class="sbox"><h3 id="sT"></h3><div id="sB" style="display:grid;gap:10px"></div></div></div>
+<div id="ask" hidden><form id="af"><h2>اكتب اسمك</h2><input id="an" maxlength="60" autocomplete="name" required><div id="ae"></div><button class="sb pri">متابعة</button></form></div>
 <div id="login" hidden><div id="lscene"></div><button type="button" id="lsnd" aria-label="sound">🔇</button><form class="lbox" id="lf" autocomplete="on"><h2 data-i="loginTitle"></h2>
   <input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
   <input id="lp" name="password" type="password" autocomplete="current-password">
@@ -335,8 +354,8 @@ html[data-beat="1"] #pl{background:#000!important}
 const API='https://audio-auth.adhammadham10102010.workers.dev';
 const $=id=>document.getElementById(id),a=$('a');
 const T={
-ar:{title:"مشغل الصوت",add:"إضافة ملفات",addDir:"إضافة مجلد",search:"ابحث عن أغنية",empty:"اضغط «إضافة ملفات» واختر الأغاني من هاتفك.",emptyFav:"لا توجد أغاني مفضلة بعد",emptyPl:"القائمة فارغة",noRes:"لا توجد نتائج",nothing:"لم يتم تشغيل شيء",all:"كل الأغاني",fav:"المفضلة",playlists:"قوائم التشغيل",newPl:"إنشاء قائمة جديدة",plName:"اسم القائمة",create:"إنشاء",settings:"الإعدادات",language:"اللغة",mainTheme:"ثيم الشاشة الرئيسية",playerTheme:"ثيم شاشة التشغيل",menu:"القائمة",addToPl:"إضافة إلى قائمة تشغيل",delTrack:"حذف هذه الأغنية",confirmDel:"حذف «{n}» من التطبيق؟",delPl:"حذف القائمة",confirmDelPl:"حذف القائمة «{n}»؟",noPl:"لا توجد قوائم بعد",by:"من المطور",noNew:"لم تتم إضافة ملفات جديدة",rmPl:"إزالة من القائمة",unfav:"إزالة من المفضلة",nTracks:"{n} أغنية",added:"تمت الإضافة",allow:"السماح بالوصول للأغاني",allowHint:"هيطلب منك الإذن مرة واحدة، وبعدها بيجيب كل الأغاني اللي في المجلد اللي تختاره.",scanning:"جاري البحث عن الأغاني...",lost:"الملف مش موجود أو اتنقل",refresh:"تحديث الأغاني من المجلدات",myImg:"صورة من عندك",found:"تمت إضافة {n} أغنية",loginTitle:"تسجيل الدخول",user:"اسم المستخدم",pass:"كلمة المرور",login:"دخول",wrongCreds:"اسم المستخدم أو كلمة المرور غلط",otherDev:"الحساب ده مستخدم على جهاز تاني",noNet:"تعذر الاتصال بالسيرفر، تأكد من النت",locked:"محاولات غلط كتير، جرّب بعد 15 دقيقة",sessionEnded:"انتهت الجلسة، سجّل الدخول تاني",logout:"تسجيل الخروج",loggedAs:"داخل باسم"},
-en:{title:"Audio Player",add:"Add files",addDir:"Add folder",search:"Search songs",empty:"Tap “Add files” and pick songs from your phone.",emptyFav:"No favorites yet",emptyPl:"This playlist is empty",noRes:"No results",nothing:"Nothing playing",all:"All songs",fav:"Favorites",playlists:"Playlists",newPl:"Create new playlist",plName:"Playlist name",create:"Create",settings:"Settings",language:"Language",mainTheme:"Main screen theme",playerTheme:"Player screen theme",menu:"Menu",addToPl:"Add to playlist",delTrack:"Delete this song",confirmDel:"Delete “{n}” from the app?",delPl:"Delete playlist",confirmDelPl:"Delete playlist “{n}”?",noPl:"No playlists yet",by:"By the developer",noNew:"No new files added",rmPl:"Remove from playlist",unfav:"Remove from favorites",nTracks:"{n} songs",added:"Added",allow:"Allow access to songs",allowHint:"You will be asked for permission once, then all songs in the folder you choose are added.",scanning:"Searching for songs...",lost:"File missing or moved",refresh:"Refresh songs from folders",myImg:"Your own image",found:"{n} songs added",loginTitle:"Sign in",user:"Username",pass:"Password",login:"Sign in",wrongCreds:"Wrong username or password",otherDev:"This account is used on another device",noNet:"Cannot reach the server, check your connection",locked:"Too many wrong attempts, try again in 15 minutes",sessionEnded:"Session ended, please sign in again",logout:"Sign out",loggedAs:"Signed in as"},
+ar:{title:"VYBE",add:"إضافة ملفات",addDir:"إضافة مجلد",search:"ابحث عن أغنية",empty:"اضغط «إضافة ملفات» واختر الأغاني من هاتفك.",emptyFav:"لا توجد أغاني مفضلة بعد",emptyPl:"القائمة فارغة",noRes:"لا توجد نتائج",nothing:"لم يتم تشغيل شيء",all:"كل الأغاني",fav:"المفضلة",playlists:"قوائم التشغيل",newPl:"إنشاء قائمة جديدة",plName:"اسم القائمة",create:"إنشاء",settings:"الإعدادات",language:"اللغة",mainTheme:"ثيم الشاشة الرئيسية",playerTheme:"ثيم شاشة التشغيل",menu:"القائمة",addToPl:"إضافة إلى قائمة تشغيل",delTrack:"حذف هذه الأغنية",confirmDel:"حذف «{n}» من التطبيق؟",delPl:"حذف القائمة",confirmDelPl:"حذف القائمة «{n}»؟",noPl:"لا توجد قوائم بعد",by:"من المطور",noNew:"لم تتم إضافة ملفات جديدة",rmPl:"إزالة من القائمة",unfav:"إزالة من المفضلة",nTracks:"{n} أغنية",added:"تمت الإضافة",allow:"السماح بالوصول للأغاني",allowHint:"هيطلب منك الإذن مرة واحدة، وبعدها بيجيب كل الأغاني اللي في المجلد اللي تختاره.",scanning:"جاري البحث عن الأغاني...",lost:"الملف مش موجود أو اتنقل",refresh:"تحديث الأغاني من المجلدات",myImg:"صورة من عندك",found:"تمت إضافة {n} أغنية",loginTitle:"تسجيل الدخول",user:"اسم المستخدم",pass:"كلمة المرور",login:"دخول",wrongCreds:"اسم المستخدم أو كلمة المرور غلط",otherDev:"الحساب ده مستخدم على جهاز تاني",noNet:"تعذر الاتصال بالسيرفر، تأكد من النت",locked:"محاولات غلط كتير، جرّب بعد 15 دقيقة",sessionEnded:"انتهت الجلسة، سجّل الدخول تاني",logout:"تسجيل الخروج",loggedAs:"داخل باسم"},
+en:{title:"VYBE",add:"Add files",addDir:"Add folder",search:"Search songs",empty:"Tap “Add files” and pick songs from your phone.",emptyFav:"No favorites yet",emptyPl:"This playlist is empty",noRes:"No results",nothing:"Nothing playing",all:"All songs",fav:"Favorites",playlists:"Playlists",newPl:"Create new playlist",plName:"Playlist name",create:"Create",settings:"Settings",language:"Language",mainTheme:"Main screen theme",playerTheme:"Player screen theme",menu:"Menu",addToPl:"Add to playlist",delTrack:"Delete this song",confirmDel:"Delete “{n}” from the app?",delPl:"Delete playlist",confirmDelPl:"Delete playlist “{n}”?",noPl:"No playlists yet",by:"By the developer",noNew:"No new files added",rmPl:"Remove from playlist",unfav:"Remove from favorites",nTracks:"{n} songs",added:"Added",allow:"Allow access to songs",allowHint:"You will be asked for permission once, then all songs in the folder you choose are added.",scanning:"Searching for songs...",lost:"File missing or moved",refresh:"Refresh songs from folders",myImg:"Your own image",found:"{n} songs added",loginTitle:"Sign in",user:"Username",pass:"Password",login:"Sign in",wrongCreds:"Wrong username or password",otherDev:"This account is used on another device",noNet:"Cannot reach the server, check your connection",locked:"Too many wrong attempts, try again in 15 minutes",sessionEnded:"Session ended, please sign in again",logout:"Sign out",loggedAs:"Signed in as"},
 fr:{title:"Lecteur audio",add:"Ajouter des fichiers",addDir:"Ajouter un dossier",search:"Rechercher un titre",empty:"Appuyez sur « Ajouter des fichiers » et choisissez vos morceaux.",emptyFav:"Aucun favori pour l'instant",emptyPl:"La playlist est vide",noRes:"Aucun résultat",nothing:"Aucune lecture",all:"Tous les titres",fav:"Favoris",playlists:"Playlists",newPl:"Créer une playlist",plName:"Nom de la playlist",create:"Créer",settings:"Paramètres",language:"Langue",mainTheme:"Thème de l'écran principal",playerTheme:"Thème du lecteur",menu:"Menu",addToPl:"Ajouter à une playlist",delTrack:"Supprimer ce titre",confirmDel:"Supprimer « {n} » de l'application ?",delPl:"Supprimer la playlist",confirmDelPl:"Supprimer la playlist « {n} » ?",noPl:"Aucune playlist",by:"Par le développeur",noNew:"Aucun nouveau fichier",rmPl:"Retirer de la playlist",unfav:"Retirer des favoris",nTracks:"{n} titres",added:"Ajouté",allow:"Autoriser l'accès aux musiques",allowHint:"L'autorisation est demandée une fois, puis tous les titres du dossier choisi sont ajoutés.",scanning:"Recherche des titres...",lost:"Fichier introuvable ou déplacé",refresh:"Actualiser depuis les dossiers",myImg:"Votre image",found:"{n} titres ajoutés",loginTitle:"Connexion",user:"Nom d'utilisateur",pass:"Mot de passe",login:"Se connecter",wrongCreds:"Nom d'utilisateur ou mot de passe incorrect",otherDev:"Ce compte est utilisé sur un autre appareil",noNet:"Serveur injoignable, vérifiez la connexion",locked:"Trop d'essais, réessayez dans 15 minutes",sessionEnded:"Session terminée, reconnectez-vous",logout:"Se déconnecter",loggedAs:"Connecté en tant que"},
 ru:{title:"Аудиоплеер",add:"Добавить файлы",addDir:"Добавить папку",search:"Поиск песни",empty:"Нажмите «Добавить файлы» и выберите песни на телефоне.",emptyFav:"Пока нет избранного",emptyPl:"Плейлист пуст",noRes:"Ничего не найдено",nothing:"Ничего не играет",all:"Все песни",fav:"Избранное",playlists:"Плейлисты",newPl:"Создать плейлист",plName:"Название плейлиста",create:"Создать",settings:"Настройки",language:"Язык",mainTheme:"Тема главного экрана",playerTheme:"Тема экрана плеера",menu:"Меню",addToPl:"Добавить в плейлист",delTrack:"Удалить эту песню",confirmDel:"Удалить «{n}» из приложения?",delPl:"Удалить плейлист",confirmDelPl:"Удалить плейлист «{n}»?",noPl:"Плейлистов пока нет",by:"От разработчика",noNew:"Новых файлов нет",rmPl:"Убрать из плейлиста",unfav:"Убрать из избранного",nTracks:"Песен: {n}",added:"Добавлено",allow:"Разрешить доступ к музыке",allowHint:"Разрешение запрашивается один раз, затем добавляются все песни из выбранной папки.",scanning:"Поиск песен...",lost:"Файл не найден или перемещён",refresh:"Обновить песни из папок",myImg:"Своё изображение",found:"Добавлено песен: {n}",loginTitle:"Вход",user:"Имя пользователя",pass:"Пароль",login:"Войти",wrongCreds:"Неверное имя пользователя или пароль",otherDev:"Этот аккаунт используется на другом устройстве",noNet:"Нет связи с сервером, проверьте интернет",locked:"Слишком много попыток, повторите через 15 минут",sessionEnded:"Сессия завершена, войдите снова",logout:"Выйти",loggedAs:"Вы вошли как"}};
 const ART={sakura:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150c33"/><stop offset=".55" stop-color="#5b2a6e"/><stop offset="1" stop-color="#f08fb0"/></linearGradient><radialGradient id="m"><stop offset=".6" stop-color="#fff4e0"/><stop offset="1" stop-color="#fff4e0" stop-opacity="0"/></radialGradient></defs><rect width="400" height="800" fill="url(#g)"/><circle cx="270" cy="230" r="120" fill="url(#m)" opacity=".5"/><circle cx="270" cy="230" r="68" fill="#fff4e0"/><path d="M0 620L90 500 170 590 260 470 340 570 400 520V800H0Z" fill="#3a1b55"/><path d="M0 700L110 600 200 680 300 590 400 680V800H0Z" fill="#241038"/><path d="M-10 60C80 90 140 40 230 120" stroke="#2a1224" stroke-width="9" fill="none"/><path d="M60 80C90 130 80 170 120 200" stroke="#2a1224" stroke-width="5" fill="none"/><g fill="#ffb7d0"><circle cx="40" cy="80" r="18"/><circle cx="85" cy="70" r="22"/><circle cx="135" cy="90" r="20"/><circle cx="180" cy="100" r="18"/><circle cx="225" cy="125" r="16"/><circle cx="70" cy="125" r="16"/><circle cx="120" cy="190" r="15"/><circle cx="110" cy="135" r="14"/></g><g fill="#ffe0ec" opacity=".9"><circle cx="60" cy="70" r="9"/><circle cx="150" cy="75" r="8"/><circle cx="200" cy="110" r="7"/><circle cx="95" cy="105" r="8"/></g><g fill="#ffc6da"><ellipse cx="300" cy="330" rx="6" ry="3" transform="rotate(30 300 330)"/><ellipse cx="200" cy="400" rx="6" ry="3" transform="rotate(-20 200 400)"/><ellipse cx="350" cy="450" rx="5" ry="3"/><ellipse cx="120" cy="320" rx="6" ry="3" transform="rotate(50 120 320)"/><ellipse cx="260" cy="520" rx="5" ry="3"/><ellipse cx="60" cy="440" rx="6" ry="3" transform="rotate(20 60 440)"/></g></svg>',city:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a26"/><stop offset=".6" stop-color="#3a1f6e"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><g fill="#fff"><circle cx="50" cy="60" r="1.5"/><circle cx="120" cy="130" r="1.2"/><circle cx="330" cy="70" r="1.6"/><circle cx="250" cy="40" r="1.2"/><circle cx="370" cy="160" r="1.3"/><circle cx="190" cy="80" r="1.4"/><circle cx="20" cy="190" r="1.2"/></g><circle cx="110" cy="250" r="62" fill="#ffe9f3"/><g fill="#1a1244"><rect x="0" y="480" width="60" height="320"/><rect x="50" y="430" width="50" height="370"/><rect x="95" y="500" width="70" height="300"/><rect x="160" y="410" width="45" height="390"/><rect x="200" y="470" width="80" height="330"/><rect x="275" y="440" width="55" height="360"/><rect x="325" y="500" width="75" height="300"/></g><g fill="#ffd36e"><rect x="62" y="450" width="6" height="8"/><rect x="78" y="470" width="6" height="8"/><rect x="170" y="430" width="6" height="8"/><rect x="185" y="460" width="6" height="8"/><rect x="215" y="490" width="6" height="8"/><rect x="290" y="465" width="6" height="8"/><rect x="305" y="490" width="6" height="8"/><rect x="340" y="520" width="6" height="8"/><rect x="20" y="510" width="6" height="8"/></g><rect x="0" y="690" width="400" height="110" fill="#07071a"/><g fill="#07071a"><path d="M150 700C150 625 176 598 200 598 224 598 250 625 250 700Z"/><circle cx="200" cy="565" r="28"/><path d="M168 565C168 520 232 520 232 565 236 620 226 640 214 650L186 650C174 640 164 620 168 565Z"/></g><path d="M166 560C166 515 234 515 234 560" stroke="#07071a" stroke-width="7" fill="none"/><rect x="159" y="552" width="14" height="26" rx="6" fill="#ff5fa2"/><rect x="227" y="552" width="14" height="26" rx="6" fill="#ff5fa2"/></svg>',torii:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1b6e"/><stop offset=".45" stop-color="#ff5e7e"/><stop offset=".65" stop-color="#ffb066"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><g fill="#ff9aa8" opacity=".5"><ellipse cx="90" cy="200" rx="80" ry="14"/><ellipse cx="300" cy="280" rx="90" ry="12"/><ellipse cx="150" cy="360" rx="70" ry="10"/></g><circle cx="200" cy="470" r="90" fill="#ffe3a6"/><rect y="520" width="400" height="280" fill="#2b2a6b"/><g fill="#ffb066" opacity=".6"><rect x="120" y="530" width="160" height="5" rx="2"/><rect x="150" y="548" width="100" height="4" rx="2"/><rect x="170" y="565" width="60" height="4" rx="2"/></g><g fill="#7a1230" opacity=".35"><rect x="120" y="552" width="18" height="120"/><rect x="262" y="552" width="18" height="120"/></g><g fill="#8a1736"><rect x="120" y="360" width="18" height="190"/><rect x="262" y="360" width="18" height="190"/><path d="M90 345Q200 375 310 345L310 365Q200 395 90 365Z"/><rect x="112" y="395" width="176" height="14"/></g></svg>',stars:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030820"/><stop offset=".6" stop-color="#14306b"/><stop offset="1" stop-color="#2aa3a3"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><path d="M0 300C100 250 200 340 400 260V330C200 400 100 310 0 370Z" fill="#5ee6d4" opacity=".18"/><g fill="#fff"><circle cx="40" cy="50" r="1.6"/><circle cx="90" cy="120" r="1.2"/><circle cx="150" cy="60" r="1.8"/><circle cx="210" cy="30" r="1.2"/><circle cx="260" cy="140" r="1.5"/><circle cx="340" cy="50" r="1.7"/><circle cx="370" cy="130" r="1.2"/><circle cx="60" cy="210" r="1.4"/><circle cx="180" cy="190" r="1.2"/><circle cx="310" cy="210" r="1.5"/><circle cx="130" cy="260" r="1.1"/><circle cx="380" cy="300" r="1.4"/></g><g stroke="#fff" stroke-linecap="round"><path d="M300 90L220 150" stroke-width="2.5"/><path d="M110 200L60 235" stroke-width="2"/></g><path d="M0 640C100 580 200 620 300 590 350 575 380 590 400 600V800H0Z" fill="#0b1a3a"/><path d="M0 720C120 680 260 730 400 690V800H0Z" fill="#060f26"/><rect x="95" y="640" width="6" height="40" fill="#030818"/><path d="M98 560L70 650H126ZM98 590L64 670H132Z" fill="#030818"/></svg>',sky:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8ff0"/><stop offset=".7" stop-color="#9fdcff"/><stop offset="1" stop-color="#fff6e0"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><g fill="#fff"><circle cx="70" cy="200" r="40"/><circle cx="120" cy="185" r="55"/><circle cx="175" cy="208" r="40"/><rect x="40" y="200" width="170" height="48" rx="24"/><circle cx="290" cy="390" r="34"/><circle cx="335" cy="375" r="46"/><circle cx="375" cy="395" r="30"/><rect x="260" y="395" width="150" height="40" rx="20"/><circle cx="90" cy="610" r="38"/><circle cx="140" cy="596" r="50"/><circle cx="190" cy="616" r="36"/><rect x="55" y="612" width="170" height="44" rx="22"/></g><path d="M240 520Q300 540 360 520L330 600Q300 640 270 600Z" fill="#7a5a3a"/><ellipse cx="300" cy="518" rx="62" ry="14" fill="#6fcf6f"/><rect x="296" y="480" width="6" height="38" fill="#6b4a2b"/><circle cx="299" cy="468" r="22" fill="#3fae5a"/></svg>'};
@@ -737,10 +756,11 @@ const frost='<svg '+W+'><defs>'+lg('b',['#050f22','#0b2a4a','#0a1d36'],0,1)+rg('
 return{petals,synthwave:synth,borealis:bor,dusk,rainy:rain_,embers:emb,frost};
 })());
 const NEW3=['royal','galaxy','emerald','petals','synthwave','borealis','dusk','rainy','embers','frost'];
-const artS=(k,ck)=>k==='custom'?art(k,ck):'url("data:image/svg+xml,'+encodeURIComponent((ART[k]||'').replace(/<animate(Transform)?\b[^>]*\/>/g,''))+'")';
+const artS=(k,ck)=>k==='custom'||k==='veil'?art(k,ck):'url("data:image/svg+xml,'+encodeURIComponent((ART[k]||'').replace(/<animate(Transform)?\b[^>]*\/>/g,''))+'")';
 const SC=[...NEW3,...Object.keys(ART).filter(k=>!NEW3.includes(k))];
-const art=(k,ck)=>k==='custom'?'url("'+(localStorage.getItem(ck)||'')+'")':'url("data:image/svg+xml,'+encodeURIComponent(ART[k]||'')+'")';
+const art=(k,ck)=>k==='veil'?'url("theme-veil.jpg")':k==='custom'?'url("'+(localStorage.getItem(ck)||'')+'")':'url("data:image/svg+xml,'+encodeURIComponent(ART[k]||'')+'")';
 /* ECG theme background: main screen only, so it stays out of SC */
+ART.veil='1';
 ART.ecg=(()=>{
   const an=(a,v,d,b)=>'<animate attributeName="'+a+'" values="'+v+'" dur="'+d+'s" begin="'+b+'s" repeatCount="indefinite"/>';
   let hex='',dna='',dots='';
@@ -763,10 +783,10 @@ function pickImg(key,cb){const i=document.createElement('input');i.type='file';i
 const EXT=/\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|amr|mka|weba|3gp)$/i;
 const lb=(k,d)=>{const v=localStorage.getItem(k);return v===null?d:v==='1'};
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const S=ls('pset',{});
-let lang=S.lang||'ar',mainT=S.main||'royal',playT=S.play||'galaxy';
+const S=ls('pset',{});if(!localStorage.getItem('vybe1')){S.main='ecg';S.wg='monitor';localStorage.setItem('pset',JSON.stringify(S));localStorage.setItem('vybe1','1')}
+let lang=S.lang||'ar',mainT=S.main||'ecg',playT=S.play||'galaxy';
 let beatT=localStorage.getItem('pbeat')||'';
-let wgT=['disc','pulse','cassette','wide','beat','monitor'].includes(S.wg)?S.wg:'disc';
+let wgT=['disc','pulse','cassette','wide','beat','monitor'].includes(S.wg)?S.wg:'monitor';
 if(!ART[mainT]&&mainT!=='custom')mainT='sakura';if(!ART[playT]&&playT!=='custom')playT='city';
 let PL=ls('ppl',[]),FAV=new Set(ls('pfav',[]));
 let tracks=[],queue=[],curId=null,url=null,shuffle=false,repeat=lb('prepAll',true),repOne=lb('prepOne',false),filter='',view='all',sheetOpen=false;
@@ -975,7 +995,7 @@ async function playId(id,open,force){
   if(!queue.includes(id))queue.push(id);
   curId=id;
   if(url)URL.revokeObjectURL(url);
-  if(x.mid){url=null;a.src=NB+x.mid;if(!Android.hasPermission()){pendingId=id;Android.requestPermission()}}else{url=URL.createObjectURL(b);a.src=url}a.play().catch(()=>{});
+  if(x.ext){url=null;a.src=x.ext}else if(x.mid){url=null;a.src=NB+x.mid;if(!Android.hasPermission()){pendingId=id;Android.requestPermission()}}else{url=URL.createObjectURL(b);a.src=url}a.play().catch(()=>{});
   if(resumeId===id&&resumePos){const p=resumePos;resumePos=0;resumeId=null;a.addEventListener('loadedmetadata',()=>{try{a.currentTime=p}catch(e){}},{once:true})}else{resumePos=0;resumeId=null}
   saveSess();
   setMeta(x);
@@ -1008,17 +1028,18 @@ function syncNow(){
 function openPlayer(){if(!plOpen())history.pushState({p:1},'');$('pl').classList.add('open');renderWidget();syncNow();startViz()}
 function hidePlayer(){$('pl').classList.remove('open');stopViz();syncNow()}
 function closePlayer(){if(history.state&&history.state.p)history.back();else hidePlayer()}
-addEventListener('popstate',()=>{if(sheetOpen){closeSheet();if(plOpen())history.pushState({p:1},'');else if(view!=='all')history.pushState({v:1},'');return}if(plOpen()){hidePlayer();return}if(view!=='all'){view='all';render()}});
+addEventListener('popstate',()=>{if(!sheetOpen&&window.closeVid&&closeVid())return;if(sheetOpen){closeSheet();if(plOpen())history.pushState({p:1},'');else if(view!=='all')history.pushState({v:1},'');return}if(plOpen()){hidePlayer();return}if(view!=='all'){view='all';render()}});
 $('pClose').onclick=closePlayer;
 $('mini').onclick=e=>{if(e.target.id!=='mPlay')openPlayer()};
 $('mPlay').onclick=toggle;$('play').onclick=toggle;
 $('next').onclick=()=>step(1);
 $('prev').onclick=()=>{a.currentTime>3?a.currentTime=0:step(-1)};
 $('shuf').onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle('on',shuffle)};
-function syncRep(){$('rep').classList.toggle('on',repeat);$('rep1').classList.toggle('on',repOne);a.loop=repOne}
-const onoff=v=>lang==='ar'?(v?'شغال':'متوقف'):(v?'on':'off');
-$('rep').onclick=()=>{repeat=!repeat;localStorage.setItem('prepAll',repeat?1:0);syncRep();toast((lang==='ar'?'تكرار الكل: ':'Repeat all: ')+onoff(repeat))};
-$('rep1').onclick=()=>{repOne=!repOne;localStorage.setItem('prepOne',repOne?1:0);syncRep();toast((lang==='ar'?'تكرار الأغنية: ':'Repeat one: ')+onoff(repOne))};
+function syncRep(){$('rep').classList.toggle('on',repeat||repOne);$('rep').classList.toggle('one',repOne);a.loop=repOne}
+$('rep').onclick=()=>{if(repOne){repOne=false;repeat=true}else if(repeat)repeat=false;else repOne=true;
+  localStorage.setItem('prepAll',repeat?1:0);localStorage.setItem('prepOne',repOne?1:0);syncRep();
+  toast(lang==='ar'?(repOne?'تكرار مرة واحدة':repeat?'تكرار الكل':'التكرار متوقف'):(repOne?'Repeat one':repeat?'Repeat all':'Repeat off'))};
+if(repOne)repeat=false;
 syncRep();
 $('pFav').onclick=()=>{if(curId!=null)toggleFav(curId)};
 a.onplay=a.onpause=()=>{if(a.paused)saveSess();syncNow();if('mediaSession' in navigator)navigator.mediaSession.playbackState=a.paused?'paused':'playing'};
@@ -1171,7 +1192,7 @@ $('pQ').onclick=openQueue;
 $('pMenu').onclick=()=>{if(curId!=null)songMenu(curId,{player:true})};
 function swatches(cur,ck,fn){
   const r=el('sw');
-  (ck==='bgMain'?['ecg',...SC]:SC).forEach(k=>{const b=document.createElement('button');b.className='swb'+(k===cur?' act':'');b.style.backgroundImage=artS(k,ck);b.setAttribute('aria-label',k);if(k==='ecg')b.textContent='♥';b.onclick=()=>fn(k);r.appendChild(b)});
+  (ck==='bgMain'?['ecg','veil',...SC]:['veil',...SC]).forEach(k=>{const b=document.createElement('button');b.className='swb'+(k===cur?' act':'');b.style.backgroundImage=artS(k,ck);b.setAttribute('aria-label',k);if(k==='ecg')b.textContent='♥';b.onclick=()=>fn(k);r.appendChild(b)});
   const c=document.createElement('button');c.className='swb'+(cur==='custom'?' act':'');c.textContent='＋';c.title=t('myImg');
   if(cur==='custom'&&localStorage.getItem(ck))c.style.backgroundImage=art('custom',ck);
   c.onclick=()=>pickImg(ck,()=>fn('custom'));r.appendChild(c);return r;
@@ -1450,11 +1471,16 @@ function loginDone(){$('login').hidden=true;SCN.stop();$('lp').value='';$('ldbg'
 const getAuth=()=>{const v=ls(AUTH_K,null);return v&&v.u&&v.k?v:null};
 function devId(){let d=localStorage.getItem(DEV_K);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem(DEV_K,d)}return d}
 async function api(path,body){
-  const r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+  let r;
+  try{r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+  }catch(err){if(window.Android&&Android.post)return natPost(API+path,JSON.stringify(body));throw err}
   let j={};try{j=await r.json()}catch(e){}
   return{ok:r.ok,s:r.status,j};
 }
-function showLogin(msg){a.pause();const w=$('login').hidden;$('login').hidden=false;$('lerr').textContent=msg||'';$('ldbg').textContent=lastWhy();$('lp').value='';if(w)SCN.start()}
+const natQ={};let natN=0;
+window.onNativeHttp=(id,s,text)=>{const q=natQ[id];if(!q)return;delete natQ[id];if(!s){q[1](new Error('offline'));return}let j={};try{j=JSON.parse(text)}catch(e){}q[0]({ok:s>=200&&s<300,s,j})};
+function natPost(url,body){return new Promise((res,rej)=>{const id=++natN;natQ[id]=[res,rej];Android.post(id,url,body)})}
+function showLogin(msg){$('ask').hidden=true;a.pause();const w=$('login').hidden;$('login').hidden=false;$('lerr').textContent=msg||'';$('ldbg').textContent=lastWhy();$('lp').value='';if(w)SCN.start()}
 $('lf').onsubmit=async e=>{
   e.preventDefault();
   const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p)return;
@@ -1465,7 +1491,7 @@ $('lf').onsubmit=async e=>{
     if(r.ok){
       localStorage.setItem(AUTH_K,JSON.stringify({u:r.j.u,k:r.j.k}));
       try{const salt=devId()+u.toLowerCase(),h=await hashPw(p,salt);if(h)localStorage.setItem(OFF_K,JSON.stringify({u:r.j.u,s:salt,h,k:r.j.k}))}catch(e2){}
-      plog('login ok');loginDone();
+      plog('login ok');loginDone();needName(r.j.n);
     }else if(r.s>=500||r.s===404)net=true;
     else{
       plog(L2('دخول مرفوض ('+r.s+')','login refused ('+r.s+')'));
@@ -1483,6 +1509,25 @@ $('lf').onsubmit=async e=>{
   }
   b.disabled=false;
 };
+/* the person's name, shown to the admin next to the username */
+async function sendName(n){
+  const au=getAuth();if(!au)return false;
+  try{const r=await api('/name',{u:au.u,k:au.k,d:devId(),n});if(r.ok){localStorage.removeItem('puname');return true}}catch(e){}
+  return false;
+}
+function needName(n){
+  if(n!=='')return; /* already named, or an old server */
+  const au=getAuth(),w=ls('puname',null);
+  if(w&&au&&w.u===au.u){sendName(w.n);return}
+  if($('ask').hidden){a.pause();$('an').value='';$('ae').textContent='';$('ask').hidden=false}
+}
+$('af').onsubmit=async e=>{
+  e.preventDefault();
+  const n=$('an').value.trim(),au=getAuth();if(!n||!au)return;
+  localStorage.setItem('puname',JSON.stringify({u:au.u,n}));
+  $('ask').hidden=true;
+  if(!await sendName(n))toast('الاسم هيتبعت لما النت يرجع');
+};
 let gating=null,lastOk=0;
 function gate(){
   const au=getAuth();
@@ -1493,6 +1538,7 @@ function gate(){
     try{
       const r=await api('/check',{u:au.u,k:au.k,d:devId()});
       lastOk=Date.now();
+      if(r.ok)needName(r.j.n);
       if(r.s===401||r.s===403){plog(L2('السيرفر أنهى الجلسة ('+r.s+(r.j.e?' '+r.j.e:'')+')','server ended session ('+r.s+(r.j.e?' '+r.j.e:'')+')'));localStorage.removeItem(AUTH_K);showLogin(r.j.e==='device'?t('otherDev'):t('sessionEnded'))}
     }catch(e){/* offline: keep working, retry when online */}
     finally{gating=null}
@@ -1503,6 +1549,17 @@ addEventListener('online',()=>{if(getAuth())gate()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getAuth())gate()});
 
 if(!window.renderWidget)window.renderWidget=()=>{};
+if(window.Android&&Android.media){
+  const push=()=>{const x=tracks.find(z=>z.id===curId);if(x)Android.media(x.name,!a.paused,Math.floor((a.currentTime||0)*1000),Math.floor((a.duration||0)*1000))};
+  ['play','pause','loadedmetadata','seeked'].forEach(ev=>a.addEventListener(ev,push));
+  const modes=()=>Android.modes(shuffle,repOne?1:repeat?2:0);modes();
+  ['shuf','rep'].forEach(i=>$(i).addEventListener('click',()=>{modes();push()}));
+  /* a file opened from the file manager */
+  window.takeExt=()=>{if(!getAuth()||!$('login').hidden||!$('ask').hidden)return;const j=Android.takeOpen();if(!j)return;const o=JSON.parse(j);
+    if(o.video){playExtVideo(o.name,o.src);return}
+    tracks=tracks.filter(z=>z.id!==-1);tracks.push({id:-1,name:o.name,size:0,ext:o.src});queue=[-1];playId(-1,true,true)};
+  setInterval(()=>{if(!$('splash'))takeExt()},1000);
+}
 
 /* ---- song feel: loudness + how fast the hits come, shared by both pulse screens ---- */
 const FEEL={k:0,loud:0,lo:1,hi:0,avg:0,hits:[],last:0,prev:new Uint8Array(128),wave:new Uint8Array(256)};
@@ -1533,7 +1590,7 @@ a.addEventListener('loadstart',()=>{FEEL.lo=1;FEEL.hi=FEEL.avg=FEEL.k=FEEL.loud=
 /* ---- life / death / revive: shared by the main monitor and the player pulse widgets ---- */
 const LIFE={played:false,dead:false,at:0,tm:0,ctx:null};
 const fading=()=>LIFE.played&&!LIFE.dead&&a.paused&&curId!=null; /* stopped, not dead yet */
-const fade=()=>Math.max(0,1-(Date.now()-LIFE.pt)/2000); /* 1 -> 0 over 2s */
+const fade=()=>Math.max(0,1-(Date.now()-LIFE.pt)/800); /* 1 -> 0 over 0.8s */
 const kick=()=>Math.max(0,1-(Date.now()-LIFE.at)/2500); /* 1 right after the shock, fades to 0 */
 function zapSound(){
   try{
@@ -1556,8 +1613,8 @@ function revive(){
   zapSound();
 }
 a.addEventListener('play',()=>{clearTimeout(LIFE.tm);const was=LIFE.dead;LIFE.dead=false;LIFE.played=true;if(was)revive()});
-a.addEventListener('pause',()=>{clearTimeout(LIFE.tm);LIFE.pt=Date.now();LIFE.tm=setTimeout(()=>{ /* pulse drops and DEAD shows within 2s in total */
-  if(curId==null){LIFE.played=LIFE.dead=false}else if(a.paused&&LIFE.played)LIFE.dead=true},2000)});
+a.addEventListener('pause',()=>{clearTimeout(LIFE.tm);LIFE.pt=Date.now();LIFE.tm=setTimeout(()=>{ /* pulse drops and DEAD shows after 0.8s */
+  if(curId==null){LIFE.played=LIFE.dead=false}else if(a.paused&&LIFE.played)LIFE.dead=true},800)});
 
 /* ---- ECG main theme: monitor + idle piano ---- */
 window.MM=(()=>{
@@ -1670,6 +1727,63 @@ if(NAT)$('addDir').style.display='none';
 applyLook();gate();load().then(()=>{restoreSession();(NAT?nativeSync(true):refreshDirs(true)).then?.(checkPerm);checkPerm()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPerm()});
 setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remove(),700)},2800);
+</script>
+<div id="vid" hidden><div class="vh"><button class="ic" id="vx">✕</button><b id="vt2">الفيديوهات</b><button class="ic" id="vsh">⤮</button><button class="ic" id="vrp">🔁</button><button class="ic" id="vfv">♥</button><button class="ic" id="vadd">＋</button></div>
+<video id="vp" controls playsinline hidden></video><input id="vq" placeholder="ابحث عن فيديو"><div id="vl"></div>
+<input type="file" id="vf" accept="video/*,.mkv,.avi,.mov,.wmv,.flv,.3gp,.ts,.m4v,.webm,.mpg,.mpeg" multiple hidden></div>
+<div id="def" hidden><h2>خلّي VYBE مشغلك الأساسي</h2><p>افتح أي أغنية واختار VYBE وبعدها «دائمًا».</p><button class="sb pri" id="dgo">اختيار VYBE</button><button class="sb" id="dskip">تخطي</button></div>
+<script>
+(()=>{
+const V=$('vp'),N=window.Android&&Android.listVideo;
+const db=new Promise((res,rej)=>{const r=indexedDB.open('vybe-video',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const run=async(m,fn)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('v',m),q=fn(t.objectStore('v'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})};
+let list=[],cur=null,u=null,shuf=false,rp=+localStorage.getItem('vrp')||0,favOnly=false;
+const nm=ls('vname',{}),fav=new Set(ls('vfav',[]));
+const vis=()=>{const q=$('vq').value.toLowerCase();return list.filter(x=>(!favOnly||fav.has(x.id))&&(nm[x.id]||x.name).toLowerCase().includes(q))};
+function draw(){
+  const L=$('vl');L.innerHTML='';
+  $('vsh').style.opacity=shuf?1:.45;$('vrp').style.opacity=rp?1:.45;$('vrp').textContent=rp===1?'🔂':'🔁';$('vfv').style.opacity=favOnly?1:.45;$('vadd').hidden=!!N;
+  if(!vis().length)L.appendChild(el('empty',N?'لا توجد فيديوهات':'اضغط ＋ واختر الفيديوهات'));
+  vis().forEach(x=>{const d=document.createElement('div');d.className='t'+(x.id===cur?' on':'');d.innerHTML='<span class="n"></span><button class="dots">⋮</button>';
+    d.querySelector('.n').textContent=(fav.has(x.id)?'♥ ':'')+(nm[x.id]||x.name);d.onclick=()=>play(x.id);
+    d.querySelector('.dots').onclick=e=>{e.stopPropagation();menu(x)};L.appendChild(d)});
+}
+function play(id){const x=list.find(z=>z.id===id);if(!x)return;a.pause();cur=id;if(u)URL.revokeObjectURL(u);u=N||x.ext?null:URL.createObjectURL(x.blob);V.src=x.ext?x.ext:N?'https://appassets.androidplatform.net/video/'+x.mid:u;V.hidden=false;V.loop=rp===1;V.play().catch(()=>{});draw()}
+function step(){let L=vis();if(!L.length)return;let i=L.findIndex(x=>x.id===cur),n=i+1;if(shuf&&L.length>1){do{n=Math.floor(Math.random()*L.length)}while(n===i)}else if(n>=L.length){if(rp!==2)return;n=0}play(L[n].id)}
+function menu(x){openSheet(nm[x.id]||x.name,b=>{
+  const i=document.createElement('input');i.value=nm[x.id]||x.name;const f=el('frm');f.appendChild(i);b.appendChild(f);
+  mk(b,'تغيير الاسم',()=>{const v=i.value.trim();if(!v)return;nm[x.id]=v;localStorage.setItem('vname',JSON.stringify(nm));closeSheet();draw()},'pri');
+  mk(b,fav.has(x.id)?'إزالة من المفضلة':'إضافة للمفضلة',()=>{fav.has(x.id)?fav.delete(x.id):fav.add(x.id);localStorage.setItem('vfav',JSON.stringify([...fav]));closeSheet();draw()});
+  mk(b,'السرعة: '+V.playbackRate+'x',()=>{const r=[.5,1,1.25,1.5,2];V.defaultPlaybackRate=V.playbackRate=r[(r.indexOf(V.playbackRate)+1)%r.length];closeSheet()});
+  if(!N)mk(b,'حذف من القائمة',async()=>{if(!confirm('حذف «'+(nm[x.id]||x.name)+'»؟'))return;await run('readwrite',s=>s.delete(x.id));if(cur===x.id){V.removeAttribute('src');V.hidden=true;cur=null}closeSheet();load()},'dng');
+})}
+async function load(){try{list=N?JSON.parse(Android.listVideo()).map(o=>({id:o.i,mid:o.i,name:o.n})):await run('readonly',s=>s.getAll())}catch(e){toast('تعذر تحميل الفيديوهات')}draw()}
+$('bVid').onclick=()=>{a.pause();$('vid').hidden=false;document.body.classList.add('vopen');history.pushState({vy:1},'');load()};
+window.closeVid=()=>{if($('vid').hidden)return false;V.pause();$('vid').hidden=true;document.body.classList.remove('vopen');return true};
+$('vx').onclick=()=>history.back();
+$('vadd').onclick=()=>$('vf').click();
+$('vf').onchange=async e=>{try{for(const f of e.target.files)await run('readwrite',s=>s.add({name:f.name.replace(/\.[^.]+$/,''),blob:f}))}catch(x){toast('مفيش مساحة كافية لحفظ الفيديو')}e.target.value='';load()};
+$('vq').oninput=draw;$('vsh').onclick=()=>{shuf=!shuf;draw()};$('vfv').onclick=()=>{favOnly=!favOnly;draw()};
+$('vrp').onclick=()=>{rp=(rp+1)%3;V.loop=rp===1;localStorage.setItem('vrp',rp);toast(['التكرار متوقف','تكرار مرة واحدة','تكرار الكل'][rp]);draw()};
+V.onended=step;V.onerror=()=>{if(!V.getAttribute('src'))return;const x=list.find(z=>z.id===cur);if(window.Android&&Android.openWith&&x&&x.mid)Android.openWith(x.mid);else toast('الصيغة دي مش مدعومة هنا')};
+window.playExtVideo=(name,src)=>{a.pause();if($('vid').hidden){$('vid').hidden=false;document.body.classList.add('vopen');history.pushState({vy:1},'')}list=[{id:'ext',name,ext:src}];play('ext')};
+a.addEventListener('play',()=>V.pause());
+if(window.Android&&Android.setDefault&&!localStorage.getItem('vdef')){$('def').hidden=false;const done=()=>{localStorage.setItem('vdef','1');$('def').hidden=true};$('dskip').onclick=done;$('dgo').onclick=()=>{done();Android.setDefault()}}
+})();
+</script>
+<div id="fx"></div>
+<script>
+/* veil theme: a shine, then tiny petals, repeating */
+(()=>{
+  const F=$('fx'),on=()=>!document.hidden&&!$('splash')&&$('login').hidden&&$('vid').hidden&&(plOpen()?playT:mainT)==='veil';
+  function cycle(){
+    F.innerHTML='';if(!on())return;
+    F.innerHTML='<i class="sh"></i>';
+    setTimeout(()=>{if(!on())return;for(let i=0;i<22;i++){const p=document.createElement('i'),w=5+Math.random()*5;p.className='pt';
+      p.style.cssText=`left:${Math.random()*100}%;width:${w}px;height:${w}px;--x:${Math.random()*120-60}px;animation-duration:${3.5+Math.random()*2.5}s;animation-delay:${Math.random()*1.5}s`;F.appendChild(p)}},1800);
+  }
+  setInterval(cycle,9500);setTimeout(cycle,3600);
+})();
 </script>
 </body>
 </html>
