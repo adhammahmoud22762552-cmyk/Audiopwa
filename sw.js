@@ -1,6 +1,6 @@
 /* Offline-first service worker: after one online visit the app opens with no internet.
    Same-origin files are served from cache first and refreshed quietly when online. */
-const C='vybe-v7';
+const C='vybe-v8';
 const SHELL=['./','index.html','login-bg.mp4','manifest.json','icon-192.png','icon-512.png','icon-maskable.png','theme-veil.jpg','theme-storm.jpg','theme-snow.jpg','theme-p01.jpg','theme-p02.jpg','theme-p03.jpg','theme-p04.jpg','theme-p05.jpg','theme-p06.jpg','theme-p07.jpg','theme-p08.jpg','theme-p09.jpg','theme-p10.jpg','theme-p11.jpg','theme-p12.jpg','theme-p13.jpg','theme-p14.jpg','theme-p15.jpg'];
 const INDEX=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{
