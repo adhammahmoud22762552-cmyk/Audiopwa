@@ -326,6 +326,13 @@ h1{white-space:nowrap;font-size:clamp(.95rem,4.6vw,1.3rem)!important}
 #vl .t .n{overflow:hidden;text-overflow:ellipsis;display:block}
 #vol{position:absolute;right:4px;top:30%;height:40%;width:34px;z-index:6;touch-action:none;opacity:.22;transition:opacity .4s;cursor:pointer}#vol.on{opacity:1}
 #vol i{position:absolute;left:15px;top:0;bottom:0;width:4px;border-radius:4px;background:#fff6}#vol b{position:absolute;left:15px;bottom:0;width:4px;border-radius:4px;background:var(--ac);box-shadow:0 0 8px var(--ac)}
+#vol{opacity:.45}#vol span{position:absolute;bottom:-28px;left:7px;font-size:18px}
+#vbar{position:absolute;top:6%;bottom:24%;width:16px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}#vbar[hidden]{display:none}#vbar.r{right:18%}#vbar.l{left:18%}
+#vbar i{position:relative;flex:1;width:12px;border-radius:12px;background:#888c;overflow:hidden;box-shadow:0 0 6px #000}#vbar b{position:absolute;bottom:0;left:0;right:0;background:#fff}#vbar span{font-size:18px}
+#vh{text-align:center;direction:rtl}#vh small{display:block;font-size:.85rem;font-weight:500}
+#vmid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:22px;align-items:center;direction:ltr}#vmid[hidden]{display:none}
+#vmid button{width:48px;height:48px;padding:0;border-radius:50%;background:#000a;color:#fff;font-size:1.2rem}#vmid #vpp{width:66px;height:66px;font-size:1.7rem}
+#vw:has(#vh.on) #vmid{visibility:hidden}.vh{gap:5px}.vh .ic{width:38px;height:38px;min-width:0;padding:0}.vh b{font-size:.9rem;overflow:hidden;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1161,7 +1168,8 @@ function songMenu(id,o){
     mk(b,t('addToPl'),()=>pickPlaylist(id,back));
     mk(b,FAV.has(id)?t('unfav'):t('favAdd'),()=>{toggleFav(id);back()});
     mk(b,t('renameT'),()=>renameTrack(id,back));
-    mk(b,'↗ مشاركة',()=>{closeSheet();shareItem(x,false,x.name)});
+    mk(b,'＋ إضافة لقائمة',()=>{closeSheet();addToList(x)});
+  mk(b,'↗ مشاركة',()=>{closeSheet();shareItem(x,false,x.name)});
     mk(b,t('playAll'),()=>{closeSheet();playAll(id)});
     mk(b,t('addImg'),()=>setCover(id,back));
     if(COV[id])mk(b,t('rmImg'),async()=>{await tx('readwrite',s=>s.delete(id),'c');delete COV[id];render();if(id===curId){renderWidget();setMeta(x)}back()});
@@ -1775,8 +1783,8 @@ applyLook();gate();load().then(()=>{restoreSession();(NAT?nativeSync(true):refre
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPerm()});
 setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remove(),700)},2800);
 </script>
-<div id="vid" hidden><div class="vh"><button class="ic" id="vx">✕</button><b id="vt2">الفيديوهات</b><button class="ic" id="vsh">⤮</button><button class="ic" id="vrp">🔁</button><button class="ic" id="vfv">♥</button><button class="ic" id="vadd">＋</button><button class="ic" id="vmore">⋮</button></div>
-<div id="vw" hidden><video id="vp" playsinline hidden></video><div id="vh"></div><div id="vc"><button id="vpp">⏸</button><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vfs">⛶</button></div></div><input id="vq" placeholder="ابحث عن فيديو"><div id="vl"></div>
+<div id="vid" hidden><div class="vh"><button class="ic" id="vx">✕</button><b id="vt2">الفيديوهات</b><button class="ic" id="vsh">⤮</button><button class="ic" id="vrp">🔁</button><button class="ic" id="vfv">♥</button><button class="ic" id="vplb">♫</button><button class="ic" id="vadd">＋</button><button class="ic" id="vmore">⋮</button></div>
+<div id="vw" hidden><video id="vp" playsinline hidden></video><div id="vh"></div><div id="vbar" hidden><i><b></b></i><span></span></div><div id="vmid" hidden><button id="vprev">⏮</button><button id="vpp">▶</button><button id="vnext">⏭</button></div><div id="vc"><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vfs">⛶</button></div></div><input id="vq" placeholder="ابحث عن فيديو"><div id="vl"></div>
 <input type="file" id="vf" accept="video/*,.mkv,.avi,.mov,.wmv,.flv,.3gp,.ts,.m4v,.webm,.mpg,.mpeg" multiple hidden></div>
 <div id="def" hidden><h2>خلّي VYBE مشغلك الأساسي</h2><p>افتح أي أغنية واختار VYBE وبعدها «دائمًا».</p><button class="sb pri" id="dgo">اختيار VYBE</button><button class="sb" id="dskip">تخطي</button></div>
 <script>
@@ -1784,9 +1792,9 @@ setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remo
 const V=$('vp'),N=window.Android&&Android.listVideo;
 const db=new Promise((res,rej)=>{const r=indexedDB.open('vybe-video',1);r.onupgradeneeded=()=>r.result.createObjectStore('v',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const run=async(m,fn)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('v',m),q=fn(t.objectStore('v'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})};
-let list=[],cur=null,u=null,shuf=false,rp=+localStorage.getItem('vrp')||0,favOnly=false;
+const VPL=ls('vpl',[]),savePl=()=>localStorage.setItem('vpl',JSON.stringify(VPL));let curP=null,list=[],cur=null,u=null,shuf=false,rp=+localStorage.getItem('vrp')||0,favOnly=false;
 const nm=ls('vname',{}),fav=new Set(ls('vfav',[]));
-const vis=()=>{const q=$('vq').value.toLowerCase();return list.filter(x=>(!favOnly||fav.has(x.id))&&(nm[x.id]||x.name).toLowerCase().includes(q))};
+const vis=()=>{const q=$('vq').value.toLowerCase();const p=VPL.find(z=>z.id===curP);return list.filter(x=>(!p||p.ids.includes(x.id))&&(!favOnly||fav.has(x.id))&&(nm[x.id]||x.name).toLowerCase().includes(q))};
 function draw(){
   const L=$('vl');L.innerHTML='';L.className=localStorage.getItem('vgrid')==='1'?'grid':'';
   $('vsh').style.opacity=shuf?1:.45;$('vrp').style.opacity=rp?1:.45;$('vrp').textContent=rp===1?'🔂':'🔁';$('vfv').style.opacity=favOnly?1:.45;$('vadd').hidden=!!N;
@@ -1805,7 +1813,10 @@ async function allow(){
 }
 async function play(id){const x=list.find(z=>z.id===id);if(!x)return;
   if(x.handle){try{if(await x.handle.queryPermission({mode:'read'})!=='granted')await x.handle.requestPermission({mode:'read'});x.blob=await x.handle.getFile()}catch(e){toast('محتاج تسمح بالوصول للفيديو');return}}a.pause();cur=id;if(u)URL.revokeObjectURL(u);u=N||x.ext?null:URL.createObjectURL(x.blob);V.src=x.ext?x.ext:N?'https://appassets.androidplatform.net/video/'+x.mid:u;V.hidden=false;V.loop=rp===1;V.play().catch(()=>{});draw()}
-function step(){let L=vis();if(!L.length)return;let i=L.findIndex(x=>x.id===cur),n=i+1;if(shuf&&L.length>1){do{n=Math.floor(Math.random()*L.length)}while(n===i)}else if(n>=L.length){if(rp!==2)return;n=0}play(L[n].id)}
+function nav(d){const L=vis();if(!L.length)return;let i=L.findIndex(x=>x.id===cur),n=(i+d+L.length)%L.length;
+  if(shuf&&L.length>1){do{n=Math.floor(Math.random()*L.length)}while(n===i)}play(L[n].id)}
+/* video finished: move on only with shuffle or repeat-all, otherwise the replay button stays */
+function step(){if(shuf||rp===2)nav(1)}
 function menu(x){openSheet(nm[x.id]||x.name,b=>{
   const i=document.createElement('input');i.value=nm[x.id]||x.name;const f=el('frm');f.appendChild(i);b.appendChild(f);
   mk(b,'تغيير الاسم',()=>{const v=i.value.trim();if(!v)return;nm[x.id]=v;localStorage.setItem('vname',JSON.stringify(nm));closeSheet();draw()},'pri');
@@ -1847,23 +1858,46 @@ function trim(x){const d=V.duration;if(!d||!isFinite(d)){toast('استنى ال�
       window.onNativeTrim=(ok,m)=>{toast(m);if(ok){V.removeAttribute('src');V.load();V.hidden=true;cur=null;load()}};Android.trim(x.mid,s.value*1000,e.value*1000,over)};
     mk(b,'حفظ كنسخة',()=>save(false),'pri');mk(b,'حفظ في نفس الفيديو',()=>save(true),'dng')})}
 /* custom controls + touch gestures */
-const W=$('vw'),HUD=$('vh');new MutationObserver(()=>W.hidden=V.hidden).observe(V,{attributes:true,attributeFilter:['hidden']});
-let hudT,bri=1,vol=1,t0=null,lastTap=0,lastSide=0,tapT;
-const hud=t=>{HUD.textContent=t;HUD.classList.add('on');clearTimeout(hudT);hudT=setTimeout(()=>HUD.classList.remove('on'),700)};
-V.onplay=()=>$('vpp').textContent='⏸';V.onpause=()=>$('vpp').textContent='▶';
+const W=$('vw'),HUD=$('vh'),BAR=$('vbar'),MID=$('vmid');new MutationObserver(()=>W.hidden=V.hidden).observe(V,{attributes:true,attributeFilter:['hidden']});
+let hudT,bri=1,t0=null,lastTap=0,lastSide=0,tapT,holdT;
+const hud=(t,keep)=>{HUD.innerHTML=t;HUD.classList.add('on');clearTimeout(hudT);if(!keep)hudT=setTimeout(()=>HUD.classList.remove('on'),700)};
+const hide=()=>{HUD.classList.remove('on');BAR.hidden=true};
+const hms=s=>{s=Math.floor(Math.max(0,s));return [s/3600|0,s/60%60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+const mid=()=>{MID.hidden=!(V.paused||V.ended);$('vpp').textContent=V.ended?'↻':'▶'};
+['play','pause','ended','emptied'].forEach(ev=>V.addEventListener(ev,mid));
 V.ontimeupdate=()=>{$('vsk').value=V.duration?V.currentTime/V.duration*1000:0;$('vtm').textContent=fmt(V.currentTime)+' / '+fmt(V.duration)};
-$('vpp').onclick=()=>V.paused?V.play():V.pause();$('vsk').oninput=()=>{if(V.duration)V.currentTime=$('vsk').value/1000*V.duration};
+$('vpp').onclick=()=>V.play();$('vprev').onclick=()=>nav(-1);$('vnext').onclick=()=>nav(1);
+$('vsk').oninput=()=>{if(V.duration)V.currentTime=$('vsk').value/1000*V.duration};
 $('vfs').onclick=()=>document.fullscreenElement?document.exitFullscreen():W.requestFullscreen&&W.requestFullscreen();
+const level=(right,n)=>{BAR.hidden=false;BAR.className=right?'r':'l';BAR.querySelector('b').style.height=n*100+'%';BAR.querySelector('span').textContent=right?'🎵':'☀️';hud((right?'الصوت ':'الإضاءة ')+Math.round(n*100)+'%',true)};
 V.addEventListener('pointerdown',e=>{const r=V.getBoundingClientRect(),right=e.clientX>r.left+r.width/2;V.setPointerCapture(e.pointerId);
-  vol=window.Android&&Android.getVolume?Android.getVolume():V.volume;t0={x:e.clientX,y:e.clientY,h:r.height,right,v:right?vol:bri,drag:false}});
-V.addEventListener('pointermove',e=>{if(!t0)return;const dy=t0.y-e.clientY;if(!t0.drag&&Math.abs(dy)<14)return;t0.drag=true;
-  const n=Math.max(0,Math.min(1,t0.v+dy/t0.h));
-  if(t0.right){if(window.Android&&Android.setVolume)Android.setVolume(n);else V.volume=n;hud('🔊 '+Math.round(n*100)+'%')}
-  else{bri=n;if(window.Android&&Android.brightness)Android.brightness(Math.max(.02,n));else V.style.filter='brightness('+Math.max(.15,n)+')';hud('☀ '+Math.round(n*100)+'%')}});
-V.addEventListener('pointerup',()=>{if(!t0)return;const g=t0;t0=null;if(g.drag)return;const now=Date.now();
+  t0={x:e.clientX,y:e.clientY,w:r.width,h:r.height,right,v:right?(window.Android&&Android.getVolume?Android.getVolume():V.volume):bri,t:V.currentTime,mode:''};
+  holdT=setTimeout(()=>{if(t0&&!t0.mode&&!V.paused){t0.mode='fast';t0.rate=V.playbackRate;V.playbackRate=2;hud('2x ⏩',true)}},1200)});
+V.addEventListener('pointermove',e=>{const g=t0;if(!g||g.mode==='fast')return;const dx=e.clientX-g.x,dy=g.y-e.clientY;
+  if(!g.mode){if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;g.mode=Math.abs(dx)>Math.abs(dy)?'seek':'level';clearTimeout(holdT)}
+  if(g.mode==='seek'){const d=V.duration||0,n=Math.max(0,Math.min(d,g.t+dx/g.w*Math.min(d,Math.max(120,d/4)))),df=Math.round(n-g.t);V.currentTime=n;
+    hud(hms(n)+'<small>('+(df<0?'⏪ بترجع ':'⏩ بتقدم ')+Math.abs(df)+' ثانية)</small>',true);return}
+  const n=Math.max(0,Math.min(1,g.v+dy/(g.h*.7)));
+  if(g.right){if(window.Android&&Android.setVolume)Android.setVolume(n);else V.volume=n}
+  else{bri=n;if(window.Android&&Android.brightness)Android.brightness(Math.max(.02,n));else V.style.filter='brightness('+Math.max(.15,n)+')'}
+  level(g.right,n)});
+const up=cancel=>{clearTimeout(holdT);const g=t0;t0=null;if(!g)return;
+  if(g.mode){if(g.mode==='fast')V.playbackRate=g.rate;hide();return}
+  if(cancel)return;const now=Date.now();
   if(now-lastTap<320&&lastSide===g.right){clearTimeout(tapT);V.currentTime=Math.max(0,Math.min(V.duration||0,V.currentTime+(g.right?10:-10)));hud(g.right?'+10 ⏩':'⏪ -10');lastTap=now}
-  else{lastTap=now;lastSide=g.right;tapT=setTimeout(()=>V.paused?V.play():V.pause(),330)}});
-V.addEventListener('pointercancel',()=>t0=null);
+  else{lastTap=now;lastSide=g.right;tapT=setTimeout(()=>V.paused?V.play():V.pause(),330)}};
+V.addEventListener('pointerup',()=>up(false));V.addEventListener('pointercancel',()=>up(true));
+/* playlists, same idea as the songs */
+$('vplb').onclick=()=>openSheet('قوائم الفيديو',b=>{
+  mk(b,'كل الفيديوهات',()=>{curP=null;closeSheet();draw()},curP?'':'act');
+  VPL.forEach(p=>mk(b,'♫ '+p.name+' ('+p.ids.length+')',()=>{curP=p.id;closeSheet();draw()},curP===p.id?'act':''));
+  const i=document.createElement('input');i.placeholder='اسم القائمة';const f=el('frm');f.appendChild(i);b.appendChild(f);
+  mk(b,'＋ قائمة جديدة',()=>{const n=i.value.trim();if(!n)return;VPL.push({id:Date.now(),name:n,ids:[]});savePl();$('vplb').click()},'pri');
+  const p=VPL.find(z=>z.id===curP);
+  if(p){mk(b,'✎ تغيير اسم القائمة للاسم المكتوب',()=>{const n=i.value.trim();if(!n)return;p.name=n;savePl();closeSheet();draw()});
+    mk(b,'🗑 حذف القائمة',()=>{if(!confirm('حذف القائمة «'+p.name+'»؟'))return;VPL.splice(VPL.indexOf(p),1);curP=null;savePl();closeSheet();draw()},'dng')}});
+function addToList(x){openSheet('إضافة لقائمة',b=>{if(!VPL.length)b.appendChild(el('mu','اعمل قائمة الأول من زرار ♫ اللي فوق'));
+  VPL.forEach(p=>mk(b,(p.ids.includes(x.id)?'✓ ':'')+p.name,()=>{const k=p.ids.indexOf(x.id);k<0?p.ids.push(x.id):p.ids.splice(k,1);savePl();closeSheet();draw()}))})}
 $('vq').oninput=draw;$('vsh').onclick=()=>{shuf=!shuf;draw()};$('vfv').onclick=()=>{favOnly=!favOnly;draw()};
 $('vrp').onclick=()=>{rp=(rp+1)%3;V.loop=rp===1;localStorage.setItem('vrp',rp);toast(['التكرار متوقف','تكرار مرة واحدة','تكرار الكل'][rp]);draw()};
 V.onended=step;V.onerror=()=>{if(!V.getAttribute('src'))return;const x=list.find(z=>z.id===cur);if(window.Android&&Android.openWith&&x&&x.mid)Android.openWith(x.mid);else toast('الصيغة دي مش مدعومة هنا')};
@@ -1955,7 +1989,7 @@ addEventListener('pointerdown',e=>{
 <script>
 /* volume line on the right of the playing screen */
 (()=>{
-  const v=document.createElement('div');v.id='vol';v.innerHTML='<i></i><b></b>';$('pl').appendChild(v);
+  const v=document.createElement('div');v.id='vol';v.innerHTML='<i></i><b></b><span>🎵</span>';$('pl').appendChild(v);
   const N=window.Android&&Android.setVolume,get=()=>N?Android.getVolume():a.volume,fill=()=>v.lastChild.style.height=get()*100+'%';
   let tm,down=false;
   const set=e=>{const r=v.getBoundingClientRect(),n=Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height));N?Android.setVolume(n):a.volume=n;v.lastChild.style.height=n*100+'%'};
