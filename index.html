@@ -335,6 +335,9 @@ h1{white-space:nowrap;font-size:clamp(.95rem,4.6vw,1.3rem)!important}
 #vw:has(#vh.on) #vmid{visibility:hidden}.vh{gap:5px}.vh .ic{width:38px;height:38px;min-width:0;padding:0}.vh b{font-size:.9rem;overflow:hidden;white-space:nowrap}
 #vbar{top:16%;bottom:36%;width:26px}#vbar.r{right:27%}#vbar.l{left:27%}#vbar i{width:20px}
 #vol i,#vol b{width:10px;left:12px;border-radius:10px}
+#vpv{position:absolute;left:0;top:0;width:100%;height:calc(100% - 46px);object-fit:contain;background:#000;pointer-events:none}#vpv[hidden]{display:none}
+#vbar{width:44px}#vbar i{width:34px;border-radius:18px}
+#vl .t .dots{flex:none}#vl.grid .t{position:relative}#vl.grid .t .dots{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border-radius:50%;width:32px;height:32px;padding:0}
 </style>
 </head>
 <body>
@@ -1786,7 +1789,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPerm(
 setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remove(),700)},2800);
 </script>
 <div id="vid" hidden><div class="vh"><button class="ic" id="vx">✕</button><b id="vt2">الفيديوهات</b><button class="ic" id="vsh">⤮</button><button class="ic" id="vrp">🔁</button><button class="ic" id="vfv">♥</button><button class="ic" id="vplb">♫</button><button class="ic" id="vadd">＋</button><button class="ic" id="vmore">⋮</button></div>
-<div id="vw" hidden><video id="vp" playsinline hidden></video><div id="vh"></div><div id="vbar" hidden><i><b></b></i><span></span></div><div id="vmid" hidden><button id="vprev">⏮</button><button id="vpp">▶</button><button id="vnext">⏭</button></div><div id="vc"><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vfs">⛶</button></div></div><input id="vq" placeholder="ابحث عن فيديو"><div id="vl"></div>
+<div id="vw" hidden><video id="vp" playsinline hidden></video><img id="vpv" alt="" hidden><div id="vh"></div><div id="vbar" hidden><i><b></b></i><span></span></div><div id="vmid" hidden><button id="vprev">⏮</button><button id="vpp">▶</button><button id="vnext">⏭</button></div><div id="vc"><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vfs">⛶</button></div></div><input id="vq" placeholder="ابحث عن فيديو"><div id="vl"></div>
 <input type="file" id="vf" accept="video/*,.mkv,.avi,.mov,.wmv,.flv,.3gp,.ts,.m4v,.webm,.mpg,.mpeg" multiple hidden></div>
 <div id="def" hidden><h2>خلّي VYBE مشغلك الأساسي</h2><p>افتح أي أغنية واختار VYBE وبعدها «دائمًا».</p><button class="sb pri" id="dgo">اختيار VYBE</button><button class="sb" id="dskip">تخطي</button></div>
 <script>
@@ -1803,7 +1806,7 @@ function draw(){
   if(!vis().length){const m=el('empty',N?'لا توجد فيديوهات':list.length?'لا توجد نتائج':'اسمح بالوصول للفيديوهات عشان تظهر هنا');
     if(N&&Android.hasVideo&&!Android.hasVideo())mk(m,'السماح بالوصول للفيديوهات',()=>Android.requestVideo(),'pri');
     if(!N&&!list.length){m.appendChild(el('mu',''));mk(m,'السماح بالوصول للفيديوهات',allow,'pri')}L.appendChild(m)}
-  vis().forEach(x=>{const d=document.createElement('div');d.className='t'+(x.id===cur?' on':'');d.innerHTML='<img alt=""><span class="n"></span>';thumb(d.querySelector('img'),x);
+  vis().forEach(x=>{const d=document.createElement('div');d.className='t'+(x.id===cur?' on':'');d.innerHTML='<img alt=""><span class="n"></span><button class="dots">⋮</button>';d.querySelector('.dots').onclick=e=>{e.stopPropagation();menu(x)};thumb(d.querySelector('img'),x);
     d.querySelector('.n').textContent=(fav.has(x.id)?'♥ ':'')+(nm[x.id]||x.name);d.onclick=()=>play(x.id);L.appendChild(d)});
 }
 async function allow(){
@@ -1813,13 +1816,16 @@ async function allow(){
   try{await walk(dir);const have=new Set(list.map(x=>x.name));for(const h of found){const name=h.name.replace(/\.[^.]+$/,'');if(!have.has(name))await run('readwrite',s=>s.add({name,handle:h}))}}catch(e){toast('تعذر قراءة المجلد')}
   if(!found.length)toast('المجلد ده مفيهوش فيديوهات');load();
 }
-async function play(id){const x=list.find(z=>z.id===id);if(!x)return;
+async function play(id){const x=list.find(z=>z.id===id);if(!x)return;if(window.pauseVideo&&V.getAttribute('src'))savePos();
   if(x.handle){try{if(await x.handle.queryPermission({mode:'read'})!=='granted')await x.handle.requestPermission({mode:'read'});x.blob=await x.handle.getFile()}catch(e){toast('محتاج تسمح بالوصول للفيديو');return}}a.pause();cur=id;if(u)URL.revokeObjectURL(u);u=N||x.ext?null:URL.createObjectURL(x.blob);V.src=x.ext?x.ext:N?'https://appassets.androidplatform.net/video/'+x.mid:u;V.hidden=false;V.loop=rp===1;V.play().catch(()=>{});draw()}
 function nav(d){const L=vis();if(!L.length)return;let i=L.findIndex(x=>x.id===cur),n=(i+d+L.length)%L.length;
   if(shuf&&L.length>1){do{n=Math.floor(Math.random()*L.length)}while(n===i)}play(L[n].id)}
 /* video finished: move on only with shuffle or repeat-all, otherwise the replay button stays */
 function step(){if(shuf||rp===2)nav(1)}
 function menu(x){openSheet(nm[x.id]||x.name,b=>{
+  mk(b,'↗ مشاركة',()=>{closeSheet();shareItem(x,true,nm[x.id]||x.name)});
+  mk(b,'＋ إضافة لقائمة',()=>{closeSheet();addToList(x)});
+  if(N&&x.mid)mk(b,'✂ قص الفيديو',()=>{closeSheet();if(cur===x.id&&V.duration)trim(x);else{V.addEventListener('loadedmetadata',()=>trim(x),{once:true});play(x.id)}});
   const i=document.createElement('input');i.value=nm[x.id]||x.name;const f=el('frm');f.appendChild(i);b.appendChild(f);
   mk(b,'تغيير الاسم',()=>{const v=i.value.trim();if(!v)return;nm[x.id]=v;localStorage.setItem('vname',JSON.stringify(nm));closeSheet();draw()},'pri');
   mk(b,fav.has(x.id)?'إزالة من المفضلة':'إضافة للمفضلة',()=>{fav.has(x.id)?fav.delete(x.id):fav.add(x.id);localStorage.setItem('vfav',JSON.stringify([...fav]));closeSheet();draw()});
@@ -1884,15 +1890,31 @@ V.addEventListener('pointermove',e=>{const g=t0;if(!g||g.mode==='fast')return;co
   else{bri=n;if(window.Android&&Android.brightness)Android.brightness(Math.max(.02,n));else V.style.filter='brightness('+Math.max(.15,n)+')'}
   level(g.right,n)});
 let want=null;
-const seekTo=n=>{want=n;if(!V.seeking){V.currentTime=want;want=null}};
-V.addEventListener('seeked',()=>{if(want!==null){const n=want;want=null;V.currentTime=n}});
+const PV=$('vpv');let pvBusy=false,pvNext=null;
+const frameAt=n=>{if(pvBusy){pvNext=n;return}pvBusy=true;const x=list.find(z=>z.id===cur);PV.src='https://appassets.androidplatform.net/frame/'+x.mid+'/'+Math.round(n*1000)};
+const frameDone=()=>{pvBusy=false;if(pvNext!==null&&t0){const n=pvNext;pvNext=null;frameAt(n)}};
+PV.onload=()=>{if(t0)PV.hidden=false;frameDone()};PV.onerror=frameDone;
+const isNative=()=>{const x=list.find(z=>z.id===cur);return N&&x&&x.mid&&x.id!=='ext'};
+const seekTo=n=>{if(isNative()){t0.to=n;frameAt(n);return}want=n;if(!V.seeking){V.currentTime=want;want=null}};
+V.addEventListener('seeked',()=>{if(want!==null)setTimeout(()=>{if(want!==null&&!V.seeking){V.currentTime=want;want=null}},80);
+  else if(!t0)PV.hidden=true});
 const up=cancel=>{clearTimeout(holdT);const g=t0;t0=null;if(!g)return;
-  if(g.mode){if(g.mode==='fast')V.playbackRate=g.rate;if(g.resume)V.play();hide();return}
+  if(g.mode){if(g.mode==='fast')V.playbackRate=g.rate;if(g.to!==undefined){pvNext=null;V.currentTime=g.to;setTimeout(()=>PV.hidden=true,1500)}if(g.resume)V.play();hide();return}
   if(cancel)return;const now=Date.now();
   if(now-lastTap<320&&lastSide===g.right){clearTimeout(tapT);V.currentTime=Math.max(0,Math.min(V.duration||0,V.currentTime+(g.right?10:-10)));hud(g.right?'+10 ⏩':'⏪ -10');lastTap=now}
   else{lastTap=now;lastSide=g.right;tapT=setTimeout(()=>V.paused?V.play():V.pause(),330)}};
 V.addEventListener('pointerup',()=>up(false));V.addEventListener('pointercancel',()=>up(true));
 /* playlists, same idea as the songs */
+/* remember where each video stopped, and stop when leaving the app */
+const VPOS=ls('vpos',{});let resumeAt=0,savedAt=0;
+const savePos=()=>{if(cur===null||cur==='ext'||resumeAt||V.currentTime<1)return;VPOS[cur]=V.currentTime;localStorage.setItem('vpos',JSON.stringify(VPOS))};
+V.addEventListener('loadstart',()=>{resumeAt=VPOS[cur]||0});
+V.addEventListener('loadedmetadata',()=>{if(resumeAt&&resumeAt<V.duration-2)V.currentTime=resumeAt;resumeAt=0});
+V.addEventListener('timeupdate',()=>{if(Date.now()-savedAt>2000){savedAt=Date.now();savePos()}});
+V.addEventListener('pause',savePos);
+V.addEventListener('ended',()=>{delete VPOS[cur];localStorage.setItem('vpos',JSON.stringify(VPOS))});
+window.pauseVideo=()=>{if(!V.paused){V.pause()}savePos()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseVideo()});addEventListener('pagehide',pauseVideo);
 $('vplb').onclick=()=>openSheet('قوائم الفيديو',b=>{
   mk(b,'كل الفيديوهات',()=>{curP=null;closeSheet();draw()},curP?'':'act');
   VPL.forEach(p=>mk(b,'♫ '+p.name+' ('+p.ids.length+')',()=>{curP=p.id;closeSheet();draw()},curP===p.id?'act':''));
@@ -1994,7 +2016,7 @@ addEventListener('pointerdown',e=>{
 <script>
 /* volume line on the right of the playing screen */
 (()=>{
-  const v=document.createElement('div');v.id='vol';v.innerHTML='<i></i><b></b><span>🎵</span>';$('pl').appendChild(v);
+  const v=document.createElement('div');v.id='vol';v.innerHTML='<i></i><b></b>';$('pl').appendChild(v);
   const N=window.Android&&Android.setVolume,get=()=>N?Android.getVolume():a.volume,fill=()=>v.querySelector('b').style.height=get()*100+'%';
   let tm,down=false;
   const set=e=>{const r=v.getBoundingClientRect(),n=Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height));N?Android.setVolume(n):a.volume=n;v.querySelector('b').style.height=n*100+'%'};
