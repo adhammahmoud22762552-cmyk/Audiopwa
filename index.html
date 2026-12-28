@@ -339,6 +339,10 @@ h1{white-space:nowrap;font-size:clamp(.95rem,4.6vw,1.3rem)!important}
 #vbar{width:44px}#vbar i{width:34px;border-radius:18px}
 #vbar{opacity:.55}#vbar.r{right:21%}#vbar.l{left:21%}#vw:fullscreen #vbar{top:32%;bottom:40%}
 #vl .t .dots{flex:none}#vl.grid .t{position:relative}#vl.grid .t .dots{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border-radius:50%;width:32px;height:32px;padding:0}
+.srow{display:flex;gap:8px;align-items:stretch}.srow input{flex:1;min-width:0}.srt{flex:none;width:46px;border-radius:12px;padding:0;font-size:1.2rem}
+#vc{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#0000,#000d);display:none}#vw.ctl #vc{display:flex}
+#vpv{height:100%!important}#vrot[hidden]{display:none}
+#mmp{display:none!important}
 </style>
 </head>
 <body>
@@ -348,7 +352,7 @@ h1{white-space:nowrap;font-size:clamp(.95rem,4.6vw,1.3rem)!important}
   <header class="top"><h1 data-i="title"></h1>
     <div class="icons"><button class="ic" id="bVid" aria-label="video">🎬</button><button class="ic" id="bSet">⚙</button><button class="ic" id="bPl">♫</button><button class="ic" id="bFav">♥</button></div>
   </header>
-  <div class="bar"><button class="pri" id="add" data-i="add"></button><button id="addDir" data-i="addDir"></button><input type="search" id="q"></div>
+  <div class="bar"><button class="pri" id="add" data-i="add"></button><button id="addDir" data-i="addDir"></button><div class="srow"><input type="search" id="q"><button class="srt" id="sortS">⇅</button></div></div>
   <div id="mm" hidden><div class="mms"><canvas id="mmc"></canvas><span class="mmh">ECG · II</span><button id="mmp" aria-label="piano">🎹</button><div class="mmn"><i id="mmh">♥</i> <b id="mmV">75</b> <small>BPM</small></div><div class="mmd" id="mmd" hidden>DEAD</div></div></div>
   <div class="vrow"><div class="vl"><button class="sm" id="backBtn" hidden></button><span id="vt"></span></div><button class="sm dng" id="delPl" data-i="delPl" hidden></button></div>
   <button id="permBar" hidden></button>
@@ -958,7 +962,19 @@ async function nativeSync(silent){
 }
 
 /* ---- list ---- */
-function visible(nf){
+/* sort by file date, date added, or name */
+function sortList(arr,kind,nameOf){
+  const m=localStorage.getItem('sort-'+kind);if(!m)return arr;
+  if(m==='az'||m==='za'){const c=new Intl.Collator(['ar','en'],{numeric:true,sensitivity:'base'});return [...arr].sort((a,b)=>(m==='az'?1:-1)*c.compare(nameOf(a),nameOf(b)))}
+  const D=window.Android&&Android.dates?JSON.parse(Android.dates(kind==='videos')):{};
+  const key=x=>{const d=D[x.mid];return m==='added'?(d?d[1]:+x.id||0):(d?d[0]:(x.blob&&x.blob.lastModified/1000)||+x.id||0)};
+  return [...arr].sort((a,b)=>(m==='old'?1:-1)*(key(a)-key(b)));
+}
+function sortSheet(kind,redraw){openSheet('ترتيب',b=>{const cur=localStorage.getItem('sort-'+kind)||'';
+  [['new','📅 بالتاريخ: من الأحدث للأقدم'],['old','📅 بالتاريخ: من الأقدم للأحدث'],['added','➕ بتاريخ الإضافة: الأحدث أولاً'],['az','أ - ي\nA - Z'],['za','ي - أ\nZ - A']].forEach(([v,n])=>{
+    mk(b,n,()=>{localStorage.setItem('sort-'+kind,v);closeSheet();redraw()},cur===v?'act':'');b.lastChild.style.whiteSpace='pre-line'})})}
+const visible=(...g)=>sortList(visibleRaw(...g),'songs',x=>x.name);
+function visibleRaw(nf){
   let L;
   if(view==='all')L=tracks;
   else if(view==='fav')L=tracks.filter(x=>FAV.has(x.id));
@@ -1456,8 +1472,8 @@ function shake(k){
 }
 function drawBeat(cv,dt,now){
   const d=fit(cv),c=cv.getContext('2d'),W=cv.width,H=cv.height;
-  const col=LIFE.dead?'#ff4d5e':wgT==='monitor'?'#46ff9a':(getComputedStyle($('pl')).getPropertyValue('--pac').trim()||'#fff');
-  const dead=LIFE.dead,kk=dead?0:kick();
+  const col=LIFE.dead||!LIFE.played?'#ff4d5e':wgT==='monitor'?'#46ff9a':(getComputedStyle($('pl')).getPropertyValue('--pac').trim()||'#fff');
+  const dead=LIFE.dead||!LIFE.played,kk=dead?0:kick();
   cv.closest('.wg').classList.toggle('dead',dead);
   if(dead){VS.bi=VS.bpm=0;VS.life=0;VS.ph=.99;VS.bt=9}else{if(!VS.bpm)VS.bi=VS.bpm=77;if(!fading()){if(VS.from){VS.from=0;if(VS.bpm<70)VS.bi=VS.bpm=77}}if(fading()){VS.life=1;VS.from=VS.from||VS.bpm;VS.bpm=VS.from*fade();VS.bi=Math.round(VS.bpm);VS.amp=Math.min(VS.amp,fade())}else if(!kk){
     if(!a.paused){const F=feel(dt,now);VS.bpm+=(F.bpm-VS.bpm)*Math.min(1,dt*2);VS.bi=Math.round(VS.bpm);VS.force=F.amp}
@@ -1715,9 +1731,10 @@ window.MM=(()=>{
   /* state: idle (nothing played yet) / play / dead (song stopped) */
   const state=()=>{
     if(curId==null)LIFE.played=LIFE.dead=false;
-    return LIFE.dead?'dead':LIFE.played?'play':'idle';
+    return LIFE.played&&!LIFE.dead?'play':'dead';
   };
   function piano(){
+    return; /* idle tune removed */
     want=mainT==='ecg'&&!muted&&!document.hidden&&$('login').hidden&&!$('splash')&&a.paused&&state()==='idle';
     want?pianoOn():pianoOff();
   }
@@ -1790,9 +1807,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPerm(
 setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remove(),700)},2800);
 </script>
 <div id="vid" hidden><div class="vh"><button class="ic" id="vx">✕</button><b id="vt2">الفيديوهات</b><button class="ic" id="vsh">⤮</button><button class="ic" id="vrp">🔁</button><button class="ic" id="vfv">♥</button><button class="ic" id="vplb">♫</button><button class="ic" id="vadd">＋</button><button class="ic" id="vmore">⋮</button></div>
-<div id="vw" hidden><video id="vp" playsinline hidden></video><img id="vpv" alt="" hidden><div id="vh"></div><div id="vbar" hidden><i><b></b></i><span></span></div><div id="vmid" hidden><button id="vprev">⏮</button><button id="vpp">▶</button><button id="vnext">⏭</button></div><div id="vc"><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vfs">⛶</button></div></div><input id="vq" placeholder="ابحث عن فيديو"><div id="vl"></div>
+<div id="vw" hidden><video id="vp" playsinline hidden></video><img id="vpv" alt="" hidden><div id="vh"></div><div id="vbar" hidden><i><b></b></i><span></span></div><div id="vmid" hidden><button id="vprev">⏮</button><button id="vpp">▶</button><button id="vnext">⏭</button></div><div id="vc"><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vrot" hidden>🔄</button><button id="vfs">⛶</button></div></div><div class="srow"><input id="vq" placeholder="ابحث عن فيديو"><button class="srt" id="sortV">⇅</button></div><div id="vl"></div>
 <input type="file" id="vf" accept="video/*,.mkv,.avi,.mov,.wmv,.flv,.3gp,.ts,.m4v,.webm,.mpg,.mpeg" multiple hidden></div>
-<div id="def" hidden><h2>خلّي VYBE مشغلك الأساسي</h2><p>افتح أي أغنية واختار VYBE وبعدها «دائمًا».</p><button class="sb pri" id="dgo">اختيار VYBE</button><button class="sb" id="dskip">تخطي</button></div>
+<div id="def" hidden><h2>خلّي VYBE مشغلك الأساسي</h2><p>افتح أي أغنية واختار VYBE وبعدها «دائمًا».</p><button class="sb pri" id="dgo">موافق</button><button class="sb" id="dskip">تخطي</button></div>
 <script>
 (()=>{
 const V=$('vp'),N=window.Android&&Android.listVideo;
@@ -1800,15 +1817,16 @@ const db=new Promise((res,rej)=>{const r=indexedDB.open('vybe-video',1);r.onupgr
 const run=async(m,fn)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('v',m),q=fn(t.objectStore('v'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)})};
 const VPL=ls('vpl',[]),savePl=()=>localStorage.setItem('vpl',JSON.stringify(VPL));let curP=null,list=[],cur=null,u=null,shuf=false,rp=+localStorage.getItem('vrp')||0,favOnly=false;
 const nm=ls('vname',{}),fav=new Set(ls('vfav',[]));
-const vis=()=>{const q=$('vq').value.toLowerCase();const p=VPL.find(z=>z.id===curP);return list.filter(x=>(!p||p.ids.includes(x.id))&&(!favOnly||fav.has(x.id))&&(nm[x.id]||x.name).toLowerCase().includes(q))};
+const vis=()=>sortList(visRaw(),'videos',x=>nm[x.id]||x.name);const visRaw=()=>{const q=$('vq').value.toLowerCase();const p=VPL.find(z=>z.id===curP);return list.filter(x=>(!p||p.ids.includes(x.id))&&(!favOnly||fav.has(x.id))&&(nm[x.id]||x.name).toLowerCase().includes(q))};
 function draw(){
   const L=$('vl');L.innerHTML='';L.className=localStorage.getItem('vgrid')==='1'?'grid':'';
   $('vsh').style.opacity=shuf?1:.45;$('vrp').style.opacity=rp?1:.45;$('vrp').textContent=rp===1?'🔂':'🔁';$('vfv').style.opacity=favOnly?1:.45;$('vadd').hidden=!!N;
   if(!vis().length){const m=el('empty',N?'لا توجد فيديوهات':list.length?'لا توجد نتائج':'اسمح بالوصول للفيديوهات عشان تظهر هنا');
     if(N&&Android.hasVideo&&!Android.hasVideo())mk(m,'السماح بالوصول للفيديوهات',()=>Android.requestVideo(),'pri');
     if(!N&&!list.length){m.appendChild(el('mu',''));mk(m,'السماح بالوصول للفيديوهات',allow,'pri')}L.appendChild(m)}
-  vis().forEach(x=>{const d=document.createElement('div');d.className='t'+(x.id===cur?' on':'');d.innerHTML='<img alt=""><span class="n"></span><button class="dots">⋮</button>';d.querySelector('.dots').onclick=e=>{e.stopPropagation();menu(x)};thumb(d.querySelector('img'),x);
+  const all=vis();let at=0;const more=()=>{if(!L.isConnected)return;all.slice(at,at+=30).forEach(x=>{const d=document.createElement('div');d.className='t'+(x.id===cur?' on':'');d.innerHTML='<img alt=""><span class="n"></span><button class="dots">⋮</button>';d.querySelector('.dots').onclick=e=>{e.stopPropagation();menu(x)};thumb(d.querySelector('img'),x);
     d.querySelector('.n').textContent=(fav.has(x.id)?'♥ ':'')+(nm[x.id]||x.name);d.onclick=()=>play(x.id);L.appendChild(d)});
+    if(at<all.length){const z=document.createElement('button');z.textContent='عرض المزيد';z.onclick=()=>{z.remove();more()};L.appendChild(z)}};more();
 }
 async function allow(){
   if(!window.showDirectoryPicker){$('vf').click();return}
@@ -1872,16 +1890,23 @@ let hudT,bri=1,t0=null,lastTap=0,lastSide=0,tapT,holdT;
 const hud=(t,keep)=>{HUD.innerHTML=t;HUD.classList.add('on');clearTimeout(hudT);if(!keep)hudT=setTimeout(()=>HUD.classList.remove('on'),700)};
 const hide=()=>{HUD.classList.remove('on');BAR.hidden=true};
 const hms=s=>{s=Math.floor(Math.max(0,s));return [s/3600|0,s/60%60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
-const mid=()=>{MID.hidden=!(V.paused||V.ended);$('vpp').textContent=V.ended?'↻':'▶'};
+const mid=()=>{const p=V.paused||V.ended,on=p||W.classList.contains('show');MID.hidden=!on;W.classList.toggle('ctl',on);$('vpp').textContent=V.ended?'↻':p?'▶':'⏸'};
 ['play','pause','ended','emptied'].forEach(ev=>V.addEventListener(ev,mid));
 V.ontimeupdate=()=>{$('vsk').value=V.duration?V.currentTime/V.duration*1000:0;$('vtm').textContent=fmt(V.currentTime)+' / '+fmt(V.duration)};
-$('vpp').onclick=()=>V.play();$('vprev').onclick=()=>nav(-1);$('vnext').onclick=()=>nav(1);
-$('vsk').oninput=()=>{if(V.duration)V.currentTime=$('vsk').value/1000*V.duration};
+$('vpp').onclick=()=>{if(V.paused){W.classList.remove('show');V.play()}else V.pause()};$('vprev').onclick=()=>{nav(-1);show(500)};$('vnext').onclick=()=>{nav(1);show(500)};
+$('vsk').onchange=()=>show(500);$('vsk').oninput=()=>{show(8000);if(V.duration)V.currentTime=$('vsk').value/1000*V.duration};
 $('vfs').onclick=()=>document.fullscreenElement?document.exitFullscreen():W.requestFullscreen&&W.requestFullscreen();
+let wide=false;
+const rotate=w=>{wide=w;if(window.Android&&Android.rotate)Android.rotate(w);else if(screen.orientation&&screen.orientation.lock){if(w)screen.orientation.lock('landscape').catch(()=>toast('المتصفح مسمحش بالتدوير'));else screen.orientation.unlock()}};
+$('vrot').onclick=()=>{rotate(!wide);show()};
+document.addEventListener('fullscreenchange',()=>{const f=document.fullscreenElement===W;$('vrot').hidden=!f;if(!f&&wide)rotate(false)});
+/* controls appear on touch without stopping the video */
+let ctlT;
+const show=(ms=3000)=>{W.classList.add('show');mid();clearTimeout(ctlT);ctlT=setTimeout(()=>{W.classList.remove('show');mid()},ms)};
 const level=(right,n)=>{BAR.hidden=false;BAR.className=right?'r':'l';BAR.querySelector('b').style.height=n*100+'%';BAR.querySelector('span').textContent=right?'🎵':'☀️';hud((right?'الصوت ':'الإضاءة ')+Math.round(n*100)+'%',true)};
 V.addEventListener('pointerdown',e=>{const r=V.getBoundingClientRect(),right=e.clientX>r.left+r.width/2;V.setPointerCapture(e.pointerId);
   t0={x:e.clientX,y:e.clientY,w:r.width,h:r.height,right,v:right?(window.Android&&Android.getVolume?Android.getVolume():V.volume):bri,t:V.currentTime,mode:''};
-  holdT=setTimeout(()=>{if(t0&&!t0.mode&&!V.paused){t0.mode='fast';t0.rate=V.playbackRate;V.playbackRate=2;hud('2x ⏩',true)}},1200)});
+  holdT=setTimeout(()=>{if(t0&&!t0.mode&&!V.paused){t0.mode='fast';t0.rate=V.playbackRate;V.playbackRate=2;hud('2x ⏩',true)}},500)});
 V.addEventListener('pointermove',e=>{const g=t0;if(!g||g.mode==='fast')return;const dx=e.clientX-g.x,dy=g.y-e.clientY;
   if(!g.mode){if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;g.mode=Math.abs(dx)>Math.abs(dy)?'seek':'level';clearTimeout(holdT)}
   if(g.mode==='seek'){const d=V.duration||0,n=Math.max(0,Math.min(d,g.t+dx/g.w*Math.min(d,Math.max(120,d/4)))),df=Math.round(n-g.t);if(!V.paused){g.resume=true;V.pause()}seekTo(n);
@@ -1903,7 +1928,8 @@ const up=cancel=>{clearTimeout(holdT);const g=t0;t0=null;if(!g)return;
   if(g.mode){if(g.mode==='fast')V.playbackRate=g.rate;if(g.to!==undefined){pvNext=null;V.currentTime=g.to;setTimeout(()=>PV.hidden=true,1500)}if(g.resume)V.play();hide();return}
   if(cancel)return;const now=Date.now();
   if(now-lastTap<320&&lastSide===g.right){clearTimeout(tapT);V.currentTime=Math.max(0,Math.min(V.duration||0,V.currentTime+(g.right?10:-10)));hud(g.right?'+10 ⏩':'⏪ -10');lastTap=now}
-  else{lastTap=now;lastSide=g.right;tapT=setTimeout(()=>V.paused?V.play():V.pause(),330)}};
+  else{lastTap=now;lastSide=g.right;const r=V.getBoundingClientRect(),centre=Math.hypot(g.x-r.left-r.width/2,g.y-r.top-r.height/2)<45;
+    tapT=setTimeout(()=>{if(centre){V.paused?V.play():V.pause()}else if(!V.paused)show()},330)}};
 V.addEventListener('pointerup',()=>up(false));V.addEventListener('pointercancel',()=>up(true));
 /* playlists, same idea as the songs */
 /* remember where each video stopped, and stop when leaving the app */
@@ -1927,11 +1953,14 @@ $('vplb').onclick=()=>openSheet('قوائم الفيديو',b=>{
 function addToList(x){openSheet('إضافة لقائمة',b=>{if(!VPL.length)b.appendChild(el('mu','اعمل قائمة الأول من زرار ♫ اللي فوق'));
   VPL.forEach(p=>mk(b,(p.ids.includes(x.id)?'✓ ':'')+p.name,()=>{const k=p.ids.indexOf(x.id);k<0?p.ids.push(x.id):p.ids.splice(k,1);savePl();closeSheet();draw()}))})}
 $('vq').oninput=draw;$('vsh').onclick=()=>{shuf=!shuf;draw()};$('vfv').onclick=()=>{favOnly=!favOnly;draw()};
+$('sortS').onclick=()=>sortSheet('songs',render);
+$('sortV').onclick=()=>sortSheet('videos',draw);
 $('vrp').onclick=()=>{rp=(rp+1)%3;V.loop=rp===1;localStorage.setItem('vrp',rp);toast(['التكرار متوقف','تكرار مرة واحدة','تكرار الكل'][rp]);draw()};
 V.onended=step;V.onerror=()=>{if(!V.getAttribute('src'))return;const x=list.find(z=>z.id===cur);if(window.Android&&Android.openWith&&x&&x.mid)Android.openWith(x.mid);else toast('الصيغة دي مش مدعومة هنا')};
 window.playExtVideo=(name,src)=>{a.pause();if($('vid').hidden){$('vid').hidden=false;document.body.classList.add('vopen');history.pushState({vy:1},'')}list=[{id:'ext',name,ext:src}];play('ext')};
 a.addEventListener('play',()=>V.pause());
-if(window.Android&&Android.setDefault&&!localStorage.getItem('vdef')){$('def').hidden=false;const done=()=>{localStorage.setItem('vdef','1');$('def').hidden=true};$('dskip').onclick=done;$('dgo').onclick=()=>{done();Android.setDefault()}}
+if(window.Android&&Android.setDefault&&!localStorage.getItem('vdef')){const done=()=>{localStorage.setItem('vdef','1');$('def').hidden=true};$('dskip').onclick=done;$('dgo').onclick=()=>{done();Android.setDefault()};
+  const ask=setInterval(()=>{if($('splash')||!$('login').hidden||!$('ask').hidden||!Android.hasPermission())return;clearInterval(ask);$('def').hidden=false},800)}
 })();
 </script>
 <div id="fx"></div>
