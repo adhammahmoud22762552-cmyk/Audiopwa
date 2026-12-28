@@ -333,6 +333,8 @@ h1{white-space:nowrap;font-size:clamp(.95rem,4.6vw,1.3rem)!important}
 #vmid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:22px;align-items:center;direction:ltr}#vmid[hidden]{display:none}
 #vmid button{width:48px;height:48px;padding:0;border-radius:50%;background:#000a;color:#fff;font-size:1.2rem}#vmid #vpp{width:66px;height:66px;font-size:1.7rem}
 #vw:has(#vh.on) #vmid{visibility:hidden}.vh{gap:5px}.vh .ic{width:38px;height:38px;min-width:0;padding:0}.vh b{font-size:.9rem;overflow:hidden;white-space:nowrap}
+#vbar{top:16%;bottom:36%;width:26px}#vbar.r{right:27%}#vbar.l{left:27%}#vbar i{width:20px}
+#vol i,#vol b{width:10px;left:12px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -1875,14 +1877,17 @@ V.addEventListener('pointerdown',e=>{const r=V.getBoundingClientRect(),right=e.c
   holdT=setTimeout(()=>{if(t0&&!t0.mode&&!V.paused){t0.mode='fast';t0.rate=V.playbackRate;V.playbackRate=2;hud('2x ⏩',true)}},1200)});
 V.addEventListener('pointermove',e=>{const g=t0;if(!g||g.mode==='fast')return;const dx=e.clientX-g.x,dy=g.y-e.clientY;
   if(!g.mode){if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;g.mode=Math.abs(dx)>Math.abs(dy)?'seek':'level';clearTimeout(holdT)}
-  if(g.mode==='seek'){const d=V.duration||0,n=Math.max(0,Math.min(d,g.t+dx/g.w*Math.min(d,Math.max(120,d/4)))),df=Math.round(n-g.t);V.currentTime=n;
+  if(g.mode==='seek'){const d=V.duration||0,n=Math.max(0,Math.min(d,g.t+dx/g.w*Math.min(d,Math.max(120,d/4)))),df=Math.round(n-g.t);if(!V.paused){g.resume=true;V.pause()}seekTo(n);
     hud(hms(n)+'<small>('+(df<0?'⏪ بترجع ':'⏩ بتقدم ')+Math.abs(df)+' ثانية)</small>',true);return}
   const n=Math.max(0,Math.min(1,g.v+dy/(g.h*.7)));
   if(g.right){if(window.Android&&Android.setVolume)Android.setVolume(n);else V.volume=n}
   else{bri=n;if(window.Android&&Android.brightness)Android.brightness(Math.max(.02,n));else V.style.filter='brightness('+Math.max(.15,n)+')'}
   level(g.right,n)});
+let want=null;
+const seekTo=n=>{want=n;if(!V.seeking){V.currentTime=want;want=null}};
+V.addEventListener('seeked',()=>{if(want!==null){const n=want;want=null;V.currentTime=n}});
 const up=cancel=>{clearTimeout(holdT);const g=t0;t0=null;if(!g)return;
-  if(g.mode){if(g.mode==='fast')V.playbackRate=g.rate;hide();return}
+  if(g.mode){if(g.mode==='fast')V.playbackRate=g.rate;if(g.resume)V.play();hide();return}
   if(cancel)return;const now=Date.now();
   if(now-lastTap<320&&lastSide===g.right){clearTimeout(tapT);V.currentTime=Math.max(0,Math.min(V.duration||0,V.currentTime+(g.right?10:-10)));hud(g.right?'+10 ⏩':'⏪ -10');lastTap=now}
   else{lastTap=now;lastSide=g.right;tapT=setTimeout(()=>V.paused?V.play():V.pause(),330)}};
@@ -1990,9 +1995,9 @@ addEventListener('pointerdown',e=>{
 /* volume line on the right of the playing screen */
 (()=>{
   const v=document.createElement('div');v.id='vol';v.innerHTML='<i></i><b></b><span>🎵</span>';$('pl').appendChild(v);
-  const N=window.Android&&Android.setVolume,get=()=>N?Android.getVolume():a.volume,fill=()=>v.lastChild.style.height=get()*100+'%';
+  const N=window.Android&&Android.setVolume,get=()=>N?Android.getVolume():a.volume,fill=()=>v.querySelector('b').style.height=get()*100+'%';
   let tm,down=false;
-  const set=e=>{const r=v.getBoundingClientRect(),n=Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height));N?Android.setVolume(n):a.volume=n;v.lastChild.style.height=n*100+'%'};
+  const set=e=>{const r=v.getBoundingClientRect(),n=Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height));N?Android.setVolume(n):a.volume=n;v.querySelector('b').style.height=n*100+'%'};
   const idle=()=>{clearTimeout(tm);tm=setTimeout(()=>v.classList.remove('on'),3000)};
   v.onpointerdown=e=>{e.stopPropagation();down=true;v.setPointerCapture(e.pointerId);clearTimeout(tm);v.classList.add('on');set(e)};
   v.onpointermove=e=>{if(down)set(e)};v.onpointerup=v.onpointercancel=()=>{down=false;idle()};
