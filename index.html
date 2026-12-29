@@ -845,7 +845,7 @@ const EXT=/\.(mp3|m4a|aac|wav|flac|ogg|oga|opus|wma|amr|mka|weba|3gp)$/i;
 const lb=(k,d)=>{const v=localStorage.getItem(k);return v===null?d:v==='1'};
 const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const S=ls('pset',{});if(!localStorage.getItem('vybe5')){S.main=S.play='storm';S.wg='pulse';localStorage.setItem('pset',JSON.stringify(S));localStorage.setItem('vybe5','1')}
-let lang=S.lang||'ar',mainT=S.main||'storm',playT=S.play||'storm';
+let lang=S.lang||(['ar','en','fr','ru'].find(l=>(navigator.language||'').startsWith(l))||'en'),mainT=S.main||'storm',playT=S.play||'storm';
 if(!localStorage.getItem('vybe6')){localStorage.removeItem('pbeat');localStorage.setItem('vybe6','1')}
 let beatT=localStorage.getItem('pbeat')||'';
 let wgT=['disc','pulse','cassette','wide','beat','monitor'].includes(S.wg)?S.wg:'pulse';
@@ -2015,7 +2015,7 @@ function status(text,actions){
   if(actions){
     const row=document.createElement('div');row.className='la';
     const add=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=fn;row.appendChild(b)};
-    add(L('بحث بإسم تاني','Search another name'),askQ);add(L('اختيار ملف كلمات','Pick a lyrics file'),pickFile);add(L('لصق كلمات','Paste lyrics'),askPaste);
+    add(L('ابحث باسم الأغنية والمغني','Search by song and singer'),askQ);add(L('اختيار ملف كلمات','Pick a lyrics file'),pickFile);add(L('لصق كلمات','Paste lyrics'),askPaste);
     msg.appendChild(row);
   }
   $('lyBar').hidden=true;
@@ -2089,6 +2089,7 @@ async function search(x,my,q0){
   let res=[],used='';
   try{for(const q of(q0?[q0]:queries(x.name))){used=q;res=await fetchLy(q);if(res.length)break}}
   catch(e){if(my===token)status(L('تعذر الاتصال بخدمة الكلمات. جرّب تاني أو اختار ملف.','Could not reach the lyrics service. Try again or pick a file.'),1);return}
+  if(!res.length&&window.altQ){try{for(const q of await altQ(q0||x.name)){used=q;res=await fetchLy(q);if(res.length)break}}catch(e){}}
   if(my!==token)return;
   const dur=isFinite(a.duration)?a.duration:0;
   cand=res.filter(c=>c.syncedLyrics||c.plainLyrics).map(c=>({c,s:score(c,used,dur)})).sort((p,q)=>q.s-p.s).map(o=>o.c);
@@ -2123,10 +2124,12 @@ function pickFile(){
 }
 function askQ(){
   const x=cur();if(!x)return;
-  openSheet(L('بحث بإسم تاني','Search another name'),b=>{
-    const i=document.createElement('input');i.value=clean(x.name);i.className='lyin';i.setAttribute('enterkeyhint','search');b.appendChild(i);
-    const go=()=>{const q=i.value.trim();if(!q)return;closeSheet();const my=++token;search(x,my,q)};
-    i.onkeydown=e=>{if(e.key==='Enter')go()};
+  openSheet(L('ابحث باسم الأغنية والمغني','Search by song and singer'),b=>{
+    b.appendChild(el('mu',L('ابحث باسم المغني واسم الأغنية، وممكن تكتبهم بالإنجليزي','Search by singer and song name (English spelling works too)')));
+    const field=ph=>{const i=document.createElement('input');i.className='lyin';i.dir='auto';i.placeholder=ph;i.setAttribute('enterkeyhint','search');b.appendChild(i);return i};
+    const si=field(L('اسم المغني','Singer name')),so=field(L('اسم الأغنية','Song name'));
+    const go=()=>{const q=(so.value.trim()+' '+si.value.trim()).trim();if(!q)return;closeSheet();const my=++token;search(x,my,q)};
+    si.onkeydown=so.onkeydown=ev=>{if(ev.key==='Enter')go()};
     mk(b,L('بحث','Search'),go,'pri');mk(b,L('إلغاء','Cancel'),closeSheet);
   });
 }
@@ -2160,7 +2163,7 @@ $('lyD').textContent=L('تأخير','Later');$('lyE').textContent=L('تقديم'
 $('pLy').onclick=open;
 $('lyClose').onclick=close;
 $('lyMenu').onclick=()=>openSheet(L('الكلمات','Lyrics'),b=>{
-  mk(b,L('بحث بإسم تاني','Search another name'),askQ);
+  mk(b,L('ابحث باسم الأغنية والمغني','Search by song and singer'),askQ);
   mk(b,L('نتايج تانية','Other results'),showCand);
   mk(b,L('اختيار ملف كلمات','Pick a lyrics file'),pickFile);
   mk(b,L('لصق كلمات','Paste lyrics'),askPaste);
@@ -2246,6 +2249,73 @@ const end=cancel=>{if(y0===null)return;y0=null;const out=!cancel&&dy>90;dy=0;
   clearTimeout(box.tm);box.tm=setTimeout(()=>{box.style.transition='none';box.style.transform='';box.offsetHeight;box.style.transition=''},300)};
 box.addEventListener('touchend',()=>end(false));box.addEventListener('touchcancel',()=>end(true));
 new MutationObserver(()=>{if($('sheet').classList.contains('open')){clearTimeout(box.tm);box.style.transition=box.style.transform=''}}).observe($('sheet'),{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style>#vbar.r{right:8%}#vbar.l{left:8%}
+.ll small{display:block;font-size:.62em;font-weight:500;color:#ffd98a;pointer-events:none}
+#ccBtn{color:#fff;font:700 .85rem sans-serif;border:2px solid #fff!important;border-radius:7px;background:none}
+#ccTxt{position:absolute;left:5%;right:5%;bottom:22%;text-align:center;color:#fff;font-size:1.1rem;white-space:pre-line;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none;z-index:5}</style>
+<script>
+(()=>{
+const LANGS={'':'حسب لغة البرنامج',ar:'العربية',en:'English',fr:'Français',ru:'Русский',es:'Español',de:'Deutsch',tr:'Türkçe',it:'Italiano',off:'بدون ترجمة'};
+const target=()=>localStorage.vybeTr||lang;
+const gt=async(q,tl,dt)=>(await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${tl}&dt=${dt||'t'}&q=${encodeURIComponent(q)}`)).json();
+/* translates lines in chunks; null when already in that language; results are kept for offline use */
+async function trLines(lines,tl){
+  const all=lines.join('\n');let h=0;for(const ch of all)h=(h*31+ch.codePointAt(0))|0;
+  const k='tr:'+tl+':'+h;if(localStorage[k])return JSON.parse(localStorage[k]);
+  const out=[];let part=[],len=0;
+  const flush=async()=>{if(!part.length)return true;const j=await gt(part.join('\n'),tl);if(j[2]===tl)return false;
+    const t=j[0].map(s=>s[0]).join('').split('\n');part.forEach((_,i)=>out.push(t[i]||''));part=[];len=0;return true};
+  for(const l of lines){part.push(l);len+=l.length;if(len>900&&!await flush())return null}
+  if(!await flush())return null;
+  try{localStorage[k]=JSON.stringify(out)}catch(e){}
+  return out;
+}
+const pick=done=>openSheet('لغة الترجمة',b=>Object.entries(LANGS).forEach(([k,n])=>mk(b,n+((localStorage.vybeTr||'')===k?' ✓':''),()=>{localStorage.vybeTr=k;closeSheet();done()},'')));
+
+/* lyrics */
+const list=$('lyList');let run=0;
+async function lyr(){
+  const my=++run,tl=target(),rows=[...list.children];
+  rows.forEach(r=>r.querySelector('small')?.remove());
+  if(tl==='off'||!rows.length)return;
+  try{const t=await trLines(rows.map(r=>r.firstChild.textContent),tl);
+    if(my!==run||!t)return;
+    rows.forEach((r,i)=>{if(r.classList.contains('gap')||!t[i])return;const s=document.createElement('small');s.dir='auto';s.textContent=t[i];r.appendChild(s)});
+  }catch(e){toast('الترجمة محتاجة نت')}
+}
+new MutationObserver(lyr).observe(list,{childList:true});
+const g=document.createElement('button');g.textContent='🌐';g.onclick=()=>pick(lyr);$('lyMenu').before(g);
+
+/* second chance when the lyrics search finds nothing */
+window.altQ=async name=>{
+  const c=String(name).replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[\[(].*?[\])]/g,' ').replace(/(^|\s)(مع|من برنامج|برنامج|حفلة|حفل)\s.*$/,' ')
+    .replace(/صاحبة السعادة|اغنية|أغنية|كليب|حصريا|حصرياً|لايف|النسخة الأصلية|official|video|lyrics|audio|live/gi,' ').replace(/[_|\-–—]+/g,' ').replace(/\s+/g,' ').trim();
+  const q=[c,c.replace(/(^| )ما(?=\S{3,}ش( |$))/,'$1م')];
+  try{const j=await gt(q[1],'en','rm');const r=j[0].map(s=>s[3]||'').join('').normalize('NFD').replace(/[\u0300-\u036f]|[ʿʾ'`]/g,'');if(r)q.push(r);
+    const t=await gt(q[1],'en');q.push(t[0].map(s=>s[0]).join(''))}catch(e){}
+  return [...new Set(q)].filter(s=>s.length>1);
+};
+
+/* video subtitles */
+const V=$('vp');let cues=[],shown=[],name='';
+const txt=document.createElement('div');txt.id='ccTxt';V.parentNode.appendChild(txt);
+const sec=s=>s.replace(',','.').split(':').reduce((x,y)=>x*60+ +y,0);
+const parse=s=>s.replace(/\r/g,'').split(/\n\n+/).map(bl=>{const l=bl.split('\n'),i=l.findIndex(v=>v.includes('-->'));if(i<0)return null;const [f,e]=l[i].split('-->').map(v=>sec(v.trim().split(' ')[0]));return{f,e,t:l.slice(i+1).join(' ').replace(/<[^>]+>/g,'')}}).filter(Boolean);
+async function show(){shown=cues.map(c=>c.t);if(!cues.length||target()==='off')return;
+  try{const t=await trLines(shown,target());if(t)shown=t}catch(e){toast('الترجمة محتاجة نت')}}
+const key=()=>'cc:'+$('vt2').textContent;
+V.addEventListener('loadedmetadata',()=>{name=key();cues=localStorage[name]?parse(localStorage[name]):[];txt.textContent='';show()});
+V.addEventListener('timeupdate',()=>{const i=cues.findIndex(c=>V.currentTime>=c.f&&V.currentTime<=c.e);txt.textContent=i<0||target()==='off'?'':shown[i]||''});
+function load(){const i=document.createElement('input');i.type='file';i.accept='.srt,.vtt,*/*';i.onchange=async()=>{const s=await i.files[0].text(),p=parse(s);if(!p.length){toast('ده مش ملف ترجمة');return}
+  cues=p;try{localStorage[key()]=s}catch(e){}show()};i.click()}
+function save(){const t=x=>new Date(x*1000).toISOString().slice(11,23).replace('.',',');const l=document.createElement('a');
+  l.href=URL.createObjectURL(new Blob([cues.map((c,i)=>`${i+1}\n${t(c.f)} --> ${t(c.e)}\n${shown[i]}\n`).join('\n')]));l.download='subtitle.srt';l.click()}
+const cc=document.createElement('button');cc.className='ic';cc.id='ccBtn';cc.textContent='CC';
+cc.onclick=()=>openSheet('ترجمة الفيديو',b=>{mk(b,'اختيار ملف ترجمة (srt / vtt)',()=>{closeSheet();load()},'');mk(b,'لغة الترجمة',()=>pick(show),'');
+  if(cues.length&&!window.Android)mk(b,'تنزيل الملف المترجم',()=>{closeSheet();save()},'')});
+$('vmore').before(cc);
 })();
 </script>
 </body>
