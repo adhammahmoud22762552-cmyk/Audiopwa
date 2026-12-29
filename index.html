@@ -1856,6 +1856,21 @@ window.closeVid=()=>{if($('vid').hidden)return false;if(window.Android&&Android.
 $('vx').onclick=()=>history.back();
 $('vadd').onclick=allow;
 $('vf').onchange=async e=>{try{for(const f of e.target.files)await run('readwrite',s=>s.add({name:f.name.replace(/\.[^.]+$/,''),blob:f}))}catch(x){toast('مفيش مساحة كافية لحفظ الفيديو')}e.target.value='';load()};
+const eb=document.createElement('button');eb.className='ic';eb.textContent='✂';eb.setAttribute('aria-label','تعديل الفيديو');
+eb.onclick=()=>{const x=list.find(z=>z.id===cur);if(!x){toast('شغّل فيديو الأول');return}if(N&&!x.mid){toast('القص لفيديوهات الموبايل بس');return}trim(x)};
+$('vmore').before(eb);
+/* browser version: records the chosen part while it plays, then downloads it */
+function webTrim(from,to,x){const cap=V.captureStream||V.mozCaptureStream;
+  if(!cap||!window.MediaRecorder){toast('المتصفح ده مش بيدعم القص');return}
+  const loop=V.loop;V.loop=false;V.pause();
+  V.addEventListener('seeked',async()=>{try{await V.play();const rec=new MediaRecorder(cap.call(V)),parts=[];let ok=false;
+    rec.ondataavailable=ev=>parts.push(ev.data);
+    rec.onstop=()=>{V.loop=loop;if(!ok){toast('القص اتلغى');return}const type=rec.mimeType||'video/webm',l=document.createElement('a');
+      l.href=URL.createObjectURL(new Blob(parts,{type}));l.download=(nm[x.id]||x.name).replace(/\.[a-z0-9]{2,4}$/i,'')+'-cut.'+(type.includes('mp4')?'mp4':'webm');l.click();toast('اتحفظ في التنزيلات')};
+    rec.start();toast('جاري القص، سيب الفيديو شغال');
+    const t=setInterval(()=>{const end=V.currentTime>=to||V.ended;if(end||V.paused){clearInterval(t);ok=end;rec.stop();V.pause()}},100);
+  }catch(err){V.loop=loop;toast('تعذر القص')}},{once:true});
+  V.currentTime=from}
 $('vmore').onclick=()=>{const x=list.find(z=>z.id===cur);openSheet('خيارات',b=>{
   const g=localStorage.getItem('vgrid')==='1',c=el('chips');[['0','☰ لائحة'],['1','▦ شبكة']].forEach(([v,n])=>mk(c,n,()=>{localStorage.setItem('vgrid',v);closeSheet();draw()},(v==='1')===g?'act':''));b.appendChild(c);
   if(!x){b.appendChild(el('mu','شغّل فيديو الأول عشان تظهر خيارات التعديل'));return}
@@ -1880,8 +1895,9 @@ function trim(x){const d=V.duration;if(!d||!isFinite(d)){toast('استنى ال�
     const mkr=(n,val)=>{const l=el('lbl',''),r=document.createElement('input');r.type='range';r.min=0;r.max=d;r.step=.1;r.value=val;r.style.width='100%';r.dir='ltr';const up=()=>l.textContent=n+': '+fmt(r.value);r.oninput=()=>{up();V.currentTime=+r.value};up();b.append(l,r);return r};
     const s=mkr('البداية',0),e=mkr('النهاية',d);
     const save=over=>{if(+e.value-+s.value<1){toast('المقطع قصير جداً');return}if(over&&!confirm('الجزء المحذوف هيضيع من الفيديو الأصلي. تمام؟'))return;closeSheet();toast('جاري القص...');
+      if(!N){webTrim(+s.value,+e.value,x);return}
       window.onNativeTrim=(ok,m)=>{toast(m);if(ok){V.removeAttribute('src');V.load();V.hidden=true;cur=null;load()}};Android.trim(x.mid,s.value*1000,e.value*1000,over)};
-    mk(b,'حفظ كنسخة',()=>save(false),'pri');mk(b,'حفظ في نفس الفيديو',()=>save(true),'dng')})}
+    mk(b,'حفظ كنسخة',()=>save(false),'pri');if(N)mk(b,'حفظ في نفس الفيديو',()=>save(true),'dng')})}
 /* custom controls + touch gestures */
 const W=$('vw'),HUD=$('vh'),BAR=$('vbar'),MID=$('vmid');new MutationObserver(()=>W.hidden=V.hidden).observe(V,{attributes:true,attributeFilter:['hidden']});
 let hudT,bri=1,t0=null,lastTap=0,lastSide=0,tapT,holdT;
