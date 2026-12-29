@@ -354,6 +354,7 @@ button.act{border:2px solid var(--tx)!important}
 [data-main=navy]{--bg:#0b1433;--sf:#162352;--ac:#8fb4ff;--tx:#f1f5ff;--mu:#aebbe0;--on:#0b1433}[data-main=gray]{--bg:#202225;--sf:#303338;--ac:#c9ced6;--tx:#f5f5f5;--mu:#aaaeb5;--on:#202225}[data-play=navy]{--bg:#0b1433;--sf:#162352;--ac:#8fb4ff;--tx:#f1f5ff;--mu:#aebbe0;--on:#0b1433}[data-play=gray]{--bg:#202225;--sf:#303338;--ac:#c9ced6;--tx:#f5f5f5;--mu:#aaaeb5;--on:#202225}#wg[data-s=pulse]{background:#0b1433;border-radius:22px}
 .gi{width:1.25em;height:1.25em;fill:#fff;vertical-align:middle;filter:drop-shadow(0 0 3px #000)}
 #vmid button{background:transparent!important;border:0!important}#vmid .gi{width:30px;height:30px}#vmid #vpp .gi{width:44px;height:44px}
+#vl .t{content-visibility:visible}
 </style>
 </head>
 <body>
@@ -1883,13 +1884,15 @@ $('vmore').onclick=()=>{const x=list.find(z=>z.id===cur);openSheet('خيارات
   mk(b,'تعديل الاسم والمزيد',()=>{closeSheet();menu(x)})})};
 const thumbs={};let chain=Promise.resolve();
 function thumb(img,x){
-  if(N){img.loading='lazy';img.src='https://appassets.androidplatform.net/thumb/'+x.mid;return}
-  if(thumbs[x.id]){img.src=thumbs[x.id];return}
-  if(!x.blob)return;
-  new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();chain=chain.then(()=>new Promise(done=>{
-    const v=document.createElement('video'),url=URL.createObjectURL(x.blob),end=()=>{clearTimeout(to);URL.revokeObjectURL(url);done()},to=setTimeout(end,4000);
-    v.muted=true;v.preload='auto';v.onloadeddata=()=>v.currentTime=Math.min(2,v.duration||0);v.onerror=end;
-    v.onseeked=()=>{const c=document.createElement('canvas');c.width=240;c.height=240*v.videoHeight/v.videoWidth||135;c.getContext('2d').drawImage(v,0,0,c.width,c.height);img.src=thumbs[x.id]=c.toDataURL('image/jpeg',.6);end()};v.src=url}))}).observe(img);
+  if(N){const u='https://appassets.androidplatform.net/thumb/'+x.mid;let k=0;img.onerror=()=>{if(k++<3)setTimeout(()=>img.src=u+'?r='+k,1500*k)};img.src=u;return}
+  if(thumbs[x.id]||x.th){img.src=thumbs[x.id]||x.th;return}
+  if(!x.blob&&!x.handle)return;
+  new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();chain=chain.then(async()=>{let file=x.blob;
+    if(!file){try{if(await x.handle.queryPermission({mode:'read'})!=='granted')return;file=await x.handle.getFile()}catch(err){return}}
+    await new Promise(done=>{
+    const v=document.createElement('video'),url=URL.createObjectURL(file),end=()=>{clearTimeout(to);URL.revokeObjectURL(url);done()},to=setTimeout(end,4000);
+    v.muted=true;v.playsInline=true;v.preload='auto';v.onloadedmetadata=()=>v.currentTime=Math.min(2,v.duration||0);v.onerror=end;
+    v.onseeked=()=>{const c=document.createElement('canvas');c.width=240;c.height=240*v.videoHeight/v.videoWidth||135;c.getContext('2d').drawImage(v,0,0,c.width,c.height);img.src=thumbs[x.id]=x.th=c.toDataURL('image/jpeg',.6);const row={...x};if(x.handle)delete row.blob;run('readwrite',s=>s.put(row)).catch(()=>{});end()};v.src=url})})}).observe(img);
 }
 const fmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function trim(x){const d=V.duration;if(!d||!isFinite(d)){toast('استنى الفيديو يحمّل');return}
