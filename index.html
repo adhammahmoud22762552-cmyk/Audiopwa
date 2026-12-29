@@ -2318,5 +2318,29 @@ cc.onclick=()=>openSheet('ترجمة الفيديو',b=>{mk(b,'اختيار مل
 $('vmore').before(cc);
 })();
 </script>
+<script>
+(()=>{
+let on=false,rec=null;
+const btn=document.createElement('button');btn.textContent='🎙';btn.setAttribute('aria-label','أوامر صوتية');btn.style.opacity=.45;$('pLy').after(btn);
+window.voiceCmd=s=>{s=String(s).toLowerCase();
+  const all=[...s.matchAll(/(music|ميوزك|ميوزيك|موسيقى)\s*(off|of\b|اوف|أوف|on\b|اون|أون)/g)];if(!all.length)return;
+  if(/^(off|of|اوف|أوف)$/.test(all.pop()[2])){if(!a.paused)a.pause()}else if(a.paused)toggle()};
+window.voiceState=v=>{on=v;btn.style.opacity=v?1:.45};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function web(){rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>voiceCmd(e.results[e.results.length-1][0].transcript);
+  rec.onerror=e=>{if(e.error==='not-allowed'){voiceState(false);toast('لازم تسمح بالمايك')}};
+  rec.onend=()=>{if(on)setTimeout(()=>on&&web(),500)};
+  try{rec.start()}catch(e){}}
+btn.onclick=()=>{
+  const next=!on;
+  if(window.Android&&Android.voice){voiceState(next);Android.voice(next)}
+  else if(SR){voiceState(next);if(next)web();else rec&&rec.stop()}
+  else{toast('المتصفح ده مش بيدعم الأوامر الصوتية');return}
+  if(next)toast('قول music off أو music on');
+};
+})();
+</script>
+<style>#vw #vbar{top:50%!important;bottom:auto!important;height:28%!important;max-height:140px;min-height:80px;transform:translateY(-50%)}</style>
 </body>
 </html>
