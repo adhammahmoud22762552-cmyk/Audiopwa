@@ -1,6 +1,6 @@
 {
- "name": "VYBE Player",
- "short_name": "VYBE Player",
+ "name": "VYBE",
+ "short_name": "VYBE",
  "description": "feel good any time",
  "start_url": "./",
  "scope": "./",

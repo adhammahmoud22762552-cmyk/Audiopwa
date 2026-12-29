@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-main="teal" data-play="sunset">
 <head>
 <meta charset="utf-8">
-<title>VYBE Player</title><link rel="apple-touch-icon" href="icon-192.png">
+<title>VYBE</title><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f2a2e">
 <link rel="manifest" href="manifest.json">
@@ -150,6 +150,8 @@ html[data-beat="1"] #pl{background:#000!important}
 .lbox input::placeholder{color:#ffffff99}
 .lbox button{padding:12px;border-radius:12px}
 .lbox button:disabled{opacity:.5}
+#lfam{background:#ffffff1f;color:#fff;border:1px solid #ffffff40}
+#fnote{text-align:center;font-size:.85rem;line-height:1.9;color:#ffe0c2}#fnote a{color:#8fd0ff;font-weight:700}
 #lerr{color:#ff9a9a;text-align:center;min-height:1.3em;font-size:.92rem}
 #ldbg{color:#ffffff88;text-align:center;font-size:.75rem;min-height:1em;direction:auto}
 #permBar{margin:4px 16px 8px;background:var(--ac);color:var(--on);font-weight:700;border-radius:14px;padding:12px}
@@ -221,10 +223,11 @@ html[data-beat="1"] #pl{background:#000!important}
 @media (prefers-reduced-motion:reduce){.disc,.eq i,.nm{animation:none}}
 /* ---- login video background ---- */
 #lscene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#4a2a12,#1a0d06 70%,#0a0d1a)}
-#lbg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;opacity:.85}
+#lbg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;opacity:.35}
 #lvid{position:absolute;left:0;top:calc(4% + env(safe-area-inset-top));width:100%;height:52%;object-fit:contain;background:transparent}
 #lsnd{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;width:46px;height:46px;padding:0;border-radius:50%;font-size:1.3rem;background:#0008;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.lbox{position:relative;z-index:2;background:#0008}
+.lbox{position:relative;z-index:2;background:#000c;-webkit-backdrop-filter:none;backdrop-filter:none}
+#lsnd{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #login{background:#0a0d1a;align-items:flex-end;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 /* main theme visible */
 #app::before{top:0!important;bottom:0;height:auto!important;opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important;background-position:center top!important}
@@ -388,7 +391,9 @@ button.act{border:2px solid var(--tx)!important}
 <div id="login" hidden><div id="lscene"></div><button type="button" id="lsnd" aria-label="sound">🔇</button><form class="lbox" id="lf" autocomplete="on"><h2 data-i="loginTitle"></h2>
   <input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
   <input id="lp" name="password" type="password" autocomplete="current-password">
-  <div id="lerr"></div><div id="ldbg"></div><button class="pri" id="lb" type="submit" data-i="login"></button></form></div>
+  <div id="lerr"></div><div id="ldbg"></div><button class="pri" id="lb" type="submit" data-i="login"></button>
+  <div id="fnote" hidden>لو عايز اشتراك عائلي تواصل مع المطور على تليجرام<br><a href="https://t.me/Love22762552" target="_blank" rel="noopener" dir="ltr">@Love22762552</a></div>
+  <button type="button" id="lfam">الاشتراك العائلي</button></form></div>
 <div id="toast"></div>
 <div id="zapfx" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"><path d="M0 22L18 34L12 38L34 45L27 49L50 50M100 28L80 36L88 41L64 44L72 49L50 50M8 92L24 72L18 70L38 60L32 57L50 50M94 88L76 70L84 67L62 59L68 55L50 50" stroke-width=".9" stroke-linejoin="bevel"/></svg></div>
 <input type="file" id="f" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.wma,.amr,.mka,.weba" multiple hidden>
@@ -403,8 +408,8 @@ Object.defineProperty(CanvasRenderingContext2D.prototype,'shadowBlur',{configura
 const API='https://audio-auth.adhammadham10102010.workers.dev';
 const $=id=>document.getElementById(id),a=$('a');
 const T={
-ar:{title:"VYBE Player",add:"إضافة ملفات",addDir:"إضافة مجلد",search:"ابحث عن أغنية",empty:"اضغط «إضافة ملفات» واختر الأغاني من هاتفك.",emptyFav:"لا توجد أغاني مفضلة بعد",emptyPl:"القائمة فارغة",noRes:"لا توجد نتائج",nothing:"لم يتم تشغيل شيء",all:"كل الأغاني",fav:"المفضلة",playlists:"قوائم التشغيل",newPl:"إنشاء قائمة جديدة",plName:"اسم القائمة",create:"إنشاء",settings:"الإعدادات",language:"اللغة",mainTheme:"ثيم الشاشة الرئيسية",playerTheme:"ثيم شاشة التشغيل",menu:"القائمة",addToPl:"إضافة إلى قائمة تشغيل",delTrack:"حذف هذه الأغنية",confirmDel:"حذف «{n}» من التطبيق؟",delPl:"حذف القائمة",confirmDelPl:"حذف القائمة «{n}»؟",noPl:"لا توجد قوائم بعد",by:"من المطور",noNew:"لم تتم إضافة ملفات جديدة",rmPl:"إزالة من القائمة",unfav:"إزالة من المفضلة",nTracks:"{n} أغنية",added:"تمت الإضافة",allow:"السماح بالوصول للأغاني",allowHint:"هيطلب منك الإذن مرة واحدة، وبعدها بيجيب كل الأغاني اللي في المجلد اللي تختاره.",scanning:"جاري البحث عن الأغاني...",lost:"الملف مش موجود أو اتنقل",refresh:"تحديث الأغاني من المجلدات",myImg:"صورة من عندك",found:"تمت إضافة {n} أغنية",loginTitle:"تسجيل الدخول",user:"اسم المستخدم",pass:"كلمة المرور",login:"دخول",wrongCreds:"اسم المستخدم أو كلمة المرور غلط",otherDev:"الحساب ده مستخدم على جهاز تاني",noNet:"تعذر الاتصال بالسيرفر، تأكد من النت",locked:"محاولات غلط كتير، جرّب بعد 15 دقيقة",sessionEnded:"انتهت الجلسة، سجّل الدخول تاني",logout:"تسجيل الخروج",loggedAs:"داخل باسم"},
-en:{title:"VYBE Player",add:"Add files",addDir:"Add folder",search:"Search songs",empty:"Tap “Add files” and pick songs from your phone.",emptyFav:"No favorites yet",emptyPl:"This playlist is empty",noRes:"No results",nothing:"Nothing playing",all:"All songs",fav:"Favorites",playlists:"Playlists",newPl:"Create new playlist",plName:"Playlist name",create:"Create",settings:"Settings",language:"Language",mainTheme:"Main screen theme",playerTheme:"Player screen theme",menu:"Menu",addToPl:"Add to playlist",delTrack:"Delete this song",confirmDel:"Delete “{n}” from the app?",delPl:"Delete playlist",confirmDelPl:"Delete playlist “{n}”?",noPl:"No playlists yet",by:"By the developer",noNew:"No new files added",rmPl:"Remove from playlist",unfav:"Remove from favorites",nTracks:"{n} songs",added:"Added",allow:"Allow access to songs",allowHint:"You will be asked for permission once, then all songs in the folder you choose are added.",scanning:"Searching for songs...",lost:"File missing or moved",refresh:"Refresh songs from folders",myImg:"Your own image",found:"{n} songs added",loginTitle:"Sign in",user:"Username",pass:"Password",login:"Sign in",wrongCreds:"Wrong username or password",otherDev:"This account is used on another device",noNet:"Cannot reach the server, check your connection",locked:"Too many wrong attempts, try again in 15 minutes",sessionEnded:"Session ended, please sign in again",logout:"Sign out",loggedAs:"Signed in as"},
+ar:{title:"VYBE",add:"إضافة ملفات",addDir:"إضافة مجلد",search:"ابحث عن أغنية",empty:"اضغط «إضافة ملفات» واختر الأغاني من هاتفك.",emptyFav:"لا توجد أغاني مفضلة بعد",emptyPl:"القائمة فارغة",noRes:"لا توجد نتائج",nothing:"لم يتم تشغيل شيء",all:"كل الأغاني",fav:"المفضلة",playlists:"قوائم التشغيل",newPl:"إنشاء قائمة جديدة",plName:"اسم القائمة",create:"إنشاء",settings:"الإعدادات",language:"اللغة",mainTheme:"ثيم الشاشة الرئيسية",playerTheme:"ثيم شاشة التشغيل",menu:"القائمة",addToPl:"إضافة إلى قائمة تشغيل",delTrack:"حذف هذه الأغنية",confirmDel:"حذف «{n}» من التطبيق؟",delPl:"حذف القائمة",confirmDelPl:"حذف القائمة «{n}»؟",noPl:"لا توجد قوائم بعد",by:"من المطور",noNew:"لم تتم إضافة ملفات جديدة",rmPl:"إزالة من القائمة",unfav:"إزالة من المفضلة",nTracks:"{n} أغنية",added:"تمت الإضافة",allow:"السماح بالوصول للأغاني",allowHint:"هيطلب منك الإذن مرة واحدة، وبعدها بيجيب كل الأغاني اللي في المجلد اللي تختاره.",scanning:"جاري البحث عن الأغاني...",lost:"الملف مش موجود أو اتنقل",refresh:"تحديث الأغاني من المجلدات",myImg:"صورة من عندك",found:"تمت إضافة {n} أغنية",loginTitle:"تسجيل الدخول",user:"اسم المستخدم",pass:"كلمة المرور",login:"دخول",wrongCreds:"اسم المستخدم أو كلمة المرور غلط",otherDev:"الحساب ده مستخدم على جهاز تاني",noNet:"تعذر الاتصال بالسيرفر، تأكد من النت",locked:"محاولات غلط كتير، جرّب بعد 15 دقيقة",sessionEnded:"انتهت الجلسة، سجّل الدخول تاني",logout:"تسجيل الخروج",loggedAs:"داخل باسم"},
+en:{title:"VYBE",add:"Add files",addDir:"Add folder",search:"Search songs",empty:"Tap “Add files” and pick songs from your phone.",emptyFav:"No favorites yet",emptyPl:"This playlist is empty",noRes:"No results",nothing:"Nothing playing",all:"All songs",fav:"Favorites",playlists:"Playlists",newPl:"Create new playlist",plName:"Playlist name",create:"Create",settings:"Settings",language:"Language",mainTheme:"Main screen theme",playerTheme:"Player screen theme",menu:"Menu",addToPl:"Add to playlist",delTrack:"Delete this song",confirmDel:"Delete “{n}” from the app?",delPl:"Delete playlist",confirmDelPl:"Delete playlist “{n}”?",noPl:"No playlists yet",by:"By the developer",noNew:"No new files added",rmPl:"Remove from playlist",unfav:"Remove from favorites",nTracks:"{n} songs",added:"Added",allow:"Allow access to songs",allowHint:"You will be asked for permission once, then all songs in the folder you choose are added.",scanning:"Searching for songs...",lost:"File missing or moved",refresh:"Refresh songs from folders",myImg:"Your own image",found:"{n} songs added",loginTitle:"Sign in",user:"Username",pass:"Password",login:"Sign in",wrongCreds:"Wrong username or password",otherDev:"This account is used on another device",noNet:"Cannot reach the server, check your connection",locked:"Too many wrong attempts, try again in 15 minutes",sessionEnded:"Session ended, please sign in again",logout:"Sign out",loggedAs:"Signed in as"},
 fr:{title:"Lecteur audio",add:"Ajouter des fichiers",addDir:"Ajouter un dossier",search:"Rechercher un titre",empty:"Appuyez sur « Ajouter des fichiers » et choisissez vos morceaux.",emptyFav:"Aucun favori pour l'instant",emptyPl:"La playlist est vide",noRes:"Aucun résultat",nothing:"Aucune lecture",all:"Tous les titres",fav:"Favoris",playlists:"Playlists",newPl:"Créer une playlist",plName:"Nom de la playlist",create:"Créer",settings:"Paramètres",language:"Langue",mainTheme:"Thème de l'écran principal",playerTheme:"Thème du lecteur",menu:"Menu",addToPl:"Ajouter à une playlist",delTrack:"Supprimer ce titre",confirmDel:"Supprimer « {n} » de l'application ?",delPl:"Supprimer la playlist",confirmDelPl:"Supprimer la playlist « {n} » ?",noPl:"Aucune playlist",by:"Par le développeur",noNew:"Aucun nouveau fichier",rmPl:"Retirer de la playlist",unfav:"Retirer des favoris",nTracks:"{n} titres",added:"Ajouté",allow:"Autoriser l'accès aux musiques",allowHint:"L'autorisation est demandée une fois, puis tous les titres du dossier choisi sont ajoutés.",scanning:"Recherche des titres...",lost:"Fichier introuvable ou déplacé",refresh:"Actualiser depuis les dossiers",myImg:"Votre image",found:"{n} titres ajoutés",loginTitle:"Connexion",user:"Nom d'utilisateur",pass:"Mot de passe",login:"Se connecter",wrongCreds:"Nom d'utilisateur ou mot de passe incorrect",otherDev:"Ce compte est utilisé sur un autre appareil",noNet:"Serveur injoignable, vérifiez la connexion",locked:"Trop d'essais, réessayez dans 15 minutes",sessionEnded:"Session terminée, reconnectez-vous",logout:"Se déconnecter",loggedAs:"Connecté en tant que"},
 ru:{title:"Аудиоплеер",add:"Добавить файлы",addDir:"Добавить папку",search:"Поиск песни",empty:"Нажмите «Добавить файлы» и выберите песни на телефоне.",emptyFav:"Пока нет избранного",emptyPl:"Плейлист пуст",noRes:"Ничего не найдено",nothing:"Ничего не играет",all:"Все песни",fav:"Избранное",playlists:"Плейлисты",newPl:"Создать плейлист",plName:"Название плейлиста",create:"Создать",settings:"Настройки",language:"Язык",mainTheme:"Тема главного экрана",playerTheme:"Тема экрана плеера",menu:"Меню",addToPl:"Добавить в плейлист",delTrack:"Удалить эту песню",confirmDel:"Удалить «{n}» из приложения?",delPl:"Удалить плейлист",confirmDelPl:"Удалить плейлист «{n}»?",noPl:"Плейлистов пока нет",by:"От разработчика",noNew:"Новых файлов нет",rmPl:"Убрать из плейлиста",unfav:"Убрать из избранного",nTracks:"Песен: {n}",added:"Добавлено",allow:"Разрешить доступ к музыке",allowHint:"Разрешение запрашивается один раз, затем добавляются все песни из выбранной папки.",scanning:"Поиск песен...",lost:"Файл не найден или перемещён",refresh:"Обновить песни из папок",myImg:"Своё изображение",found:"Добавлено песен: {n}",loginTitle:"Вход",user:"Имя пользователя",pass:"Пароль",login:"Войти",wrongCreds:"Неверное имя пользователя или пароль",otherDev:"Этот аккаунт используется на другом устройстве",noNet:"Нет связи с сервером, проверьте интернет",locked:"Слишком много попыток, повторите через 15 минут",sessionEnded:"Сессия завершена, войдите снова",logout:"Выйти",loggedAs:"Вы вошли как"}};
 const ART={sakura:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150c33"/><stop offset=".55" stop-color="#5b2a6e"/><stop offset="1" stop-color="#f08fb0"/></linearGradient><radialGradient id="m"><stop offset=".6" stop-color="#fff4e0"/><stop offset="1" stop-color="#fff4e0" stop-opacity="0"/></radialGradient></defs><rect width="400" height="800" fill="url(#g)"/><circle cx="270" cy="230" r="120" fill="url(#m)" opacity=".5"/><circle cx="270" cy="230" r="68" fill="#fff4e0"/><path d="M0 620L90 500 170 590 260 470 340 570 400 520V800H0Z" fill="#3a1b55"/><path d="M0 700L110 600 200 680 300 590 400 680V800H0Z" fill="#241038"/><path d="M-10 60C80 90 140 40 230 120" stroke="#2a1224" stroke-width="9" fill="none"/><path d="M60 80C90 130 80 170 120 200" stroke="#2a1224" stroke-width="5" fill="none"/><g fill="#ffb7d0"><circle cx="40" cy="80" r="18"/><circle cx="85" cy="70" r="22"/><circle cx="135" cy="90" r="20"/><circle cx="180" cy="100" r="18"/><circle cx="225" cy="125" r="16"/><circle cx="70" cy="125" r="16"/><circle cx="120" cy="190" r="15"/><circle cx="110" cy="135" r="14"/></g><g fill="#ffe0ec" opacity=".9"><circle cx="60" cy="70" r="9"/><circle cx="150" cy="75" r="8"/><circle cx="200" cy="110" r="7"/><circle cx="95" cy="105" r="8"/></g><g fill="#ffc6da"><ellipse cx="300" cy="330" rx="6" ry="3" transform="rotate(30 300 330)"/><ellipse cx="200" cy="400" rx="6" ry="3" transform="rotate(-20 200 400)"/><ellipse cx="350" cy="450" rx="5" ry="3"/><ellipse cx="120" cy="320" rx="6" ry="3" transform="rotate(50 120 320)"/><ellipse cx="260" cy="520" rx="5" ry="3"/><ellipse cx="60" cy="440" rx="6" ry="3" transform="rotate(20 60 440)"/></g></svg>',city:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070a26"/><stop offset=".6" stop-color="#3a1f6e"/><stop offset="1" stop-color="#ff5fa2"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><g fill="#fff"><circle cx="50" cy="60" r="1.5"/><circle cx="120" cy="130" r="1.2"/><circle cx="330" cy="70" r="1.6"/><circle cx="250" cy="40" r="1.2"/><circle cx="370" cy="160" r="1.3"/><circle cx="190" cy="80" r="1.4"/><circle cx="20" cy="190" r="1.2"/></g><circle cx="110" cy="250" r="62" fill="#ffe9f3"/><g fill="#1a1244"><rect x="0" y="480" width="60" height="320"/><rect x="50" y="430" width="50" height="370"/><rect x="95" y="500" width="70" height="300"/><rect x="160" y="410" width="45" height="390"/><rect x="200" y="470" width="80" height="330"/><rect x="275" y="440" width="55" height="360"/><rect x="325" y="500" width="75" height="300"/></g><g fill="#ffd36e"><rect x="62" y="450" width="6" height="8"/><rect x="78" y="470" width="6" height="8"/><rect x="170" y="430" width="6" height="8"/><rect x="185" y="460" width="6" height="8"/><rect x="215" y="490" width="6" height="8"/><rect x="290" y="465" width="6" height="8"/><rect x="305" y="490" width="6" height="8"/><rect x="340" y="520" width="6" height="8"/><rect x="20" y="510" width="6" height="8"/></g><rect x="0" y="690" width="400" height="110" fill="#07071a"/><g fill="#07071a"><path d="M150 700C150 625 176 598 200 598 224 598 250 625 250 700Z"/><circle cx="200" cy="565" r="28"/><path d="M168 565C168 520 232 520 232 565 236 620 226 640 214 650L186 650C174 640 164 620 168 565Z"/></g><path d="M166 560C166 515 234 515 234 560" stroke="#07071a" stroke-width="7" fill="none"/><rect x="159" y="552" width="14" height="26" rx="6" fill="#ff5fa2"/><rect x="227" y="552" width="14" height="26" rx="6" fill="#ff5fa2"/></svg>',torii:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1b6e"/><stop offset=".45" stop-color="#ff5e7e"/><stop offset=".65" stop-color="#ffb066"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><g fill="#ff9aa8" opacity=".5"><ellipse cx="90" cy="200" rx="80" ry="14"/><ellipse cx="300" cy="280" rx="90" ry="12"/><ellipse cx="150" cy="360" rx="70" ry="10"/></g><circle cx="200" cy="470" r="90" fill="#ffe3a6"/><rect y="520" width="400" height="280" fill="#2b2a6b"/><g fill="#ffb066" opacity=".6"><rect x="120" y="530" width="160" height="5" rx="2"/><rect x="150" y="548" width="100" height="4" rx="2"/><rect x="170" y="565" width="60" height="4" rx="2"/></g><g fill="#7a1230" opacity=".35"><rect x="120" y="552" width="18" height="120"/><rect x="262" y="552" width="18" height="120"/></g><g fill="#8a1736"><rect x="120" y="360" width="18" height="190"/><rect x="262" y="360" width="18" height="190"/><path d="M90 345Q200 375 310 345L310 365Q200 395 90 365Z"/><rect x="112" y="395" width="176" height="14"/></g></svg>',stars:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030820"/><stop offset=".6" stop-color="#14306b"/><stop offset="1" stop-color="#2aa3a3"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><path d="M0 300C100 250 200 340 400 260V330C200 400 100 310 0 370Z" fill="#5ee6d4" opacity=".18"/><g fill="#fff"><circle cx="40" cy="50" r="1.6"/><circle cx="90" cy="120" r="1.2"/><circle cx="150" cy="60" r="1.8"/><circle cx="210" cy="30" r="1.2"/><circle cx="260" cy="140" r="1.5"/><circle cx="340" cy="50" r="1.7"/><circle cx="370" cy="130" r="1.2"/><circle cx="60" cy="210" r="1.4"/><circle cx="180" cy="190" r="1.2"/><circle cx="310" cy="210" r="1.5"/><circle cx="130" cy="260" r="1.1"/><circle cx="380" cy="300" r="1.4"/></g><g stroke="#fff" stroke-linecap="round"><path d="M300 90L220 150" stroke-width="2.5"/><path d="M110 200L60 235" stroke-width="2"/></g><path d="M0 640C100 580 200 620 300 590 350 575 380 590 400 600V800H0Z" fill="#0b1a3a"/><path d="M0 720C120 680 260 730 400 690V800H0Z" fill="#060f26"/><rect x="95" y="640" width="6" height="40" fill="#030818"/><path d="M98 560L70 650H126ZM98 590L64 670H132Z" fill="#030818"/></svg>',sky:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 0 400 800"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8ff0"/><stop offset=".7" stop-color="#9fdcff"/><stop offset="1" stop-color="#fff6e0"/></linearGradient></defs><rect width="400" height="800" fill="url(#g)"/><g fill="#fff"><circle cx="70" cy="200" r="40"/><circle cx="120" cy="185" r="55"/><circle cx="175" cy="208" r="40"/><rect x="40" y="200" width="170" height="48" rx="24"/><circle cx="290" cy="390" r="34"/><circle cx="335" cy="375" r="46"/><circle cx="375" cy="395" r="30"/><rect x="260" y="395" width="150" height="40" rx="20"/><circle cx="90" cy="610" r="38"/><circle cx="140" cy="596" r="50"/><circle cx="190" cy="616" r="36"/><rect x="55" y="612" width="170" height="44" rx="22"/></g><path d="M240 520Q300 540 360 520L330 600Q300 640 270 600Z" fill="#7a5a3a"/><ellipse cx="300" cy="518" rx="62" ry="14" fill="#6fcf6f"/><rect x="296" y="480" width="6" height="38" fill="#6b4a2b"/><circle cx="299" cy="468" r="22" fill="#3fae5a"/></svg>'};
@@ -866,7 +871,7 @@ const load=async()=>{
 
 /* ---- look & language ---- */
 ['synthwave','borealis'].forEach(k=>{delete ART[k];const i=SC.indexOf(k);if(i>=0)SC.splice(i,1)});
-function lookPlayer(){const h=document.documentElement,b=wgT==='beat'||wgT==='monitor',pt=b&&beatT&&(ART[beatT]||beatT==='custom')?beatT:playT;h.dataset.play=pt;h.dataset.beat=b&&!beatT?'1':'';h.style.setProperty('--artP',art(pt,'bgPlay'))}
+function lookPlayer(){const h=document.documentElement,b=wgT==='beat'||wgT==='monitor',pt=b&&beatT!=='black'?(beatT&&(ART[beatT]||beatT==='custom')?beatT:'veil'):playT;h.dataset.play=pt;h.dataset.beat=b&&beatT==='black'?'1':'';h.style.setProperty('--artP',art(pt,'bgPlay'))}
 function applyLook(){
   const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';h.dataset.main=mainT;h.style.setProperty('--artM',art(mainT,'bgMain'));lookPlayer();
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
@@ -1308,6 +1313,7 @@ function openControl(){
 $('pArt').onclick=()=>openSheet(t('beatTh'),b=>{
   if(!isB())['monitor','beat'].forEach(k=>mk(b,t('wg_'+k),()=>{wgT=k;saveSet();lookPlayer();renderWidget(true);wakeAudio();$('pArt').click()}));
   else{mk(b,t('beatDef'),()=>{beatT='';localStorage.removeItem('pbeat');lookPlayer();closeSheet()},beatT?'':'act');
+    mk(b,t('beatBlk'),()=>{beatT='black';localStorage.setItem('pbeat',beatT);lookPlayer();closeSheet()},beatT==='black'?'act':'');
     b.appendChild(swatches(beatT,'bgPlay',k=>{beatT=k;localStorage.setItem('pbeat',k);lookPlayer();closeSheet()}))}
 });
 function openSettings(){
@@ -1322,6 +1328,7 @@ function openSettings(){
     mk(b,'🎛 '+t('ctl'),openControl);
     mk(b,t('beatTh'),()=>openSheet(t('beatTh'),bb=>{bb.appendChild(el('mu',t('beatAsk')));mk(bb,t('ok'),()=>openSheet(t('beatTh'),b2=>{
       mk(b2,t('beatDef'),()=>{beatT='';localStorage.removeItem('pbeat');lookPlayer();closeSheet();toast(t('beatReset'))},beatT?'':'act');
+      mk(b2,t('beatBlk'),()=>{beatT='black';localStorage.setItem('pbeat',beatT);lookPlayer();closeSheet();toast(t('beatDark'))},beatT==='black'?'act':'');
       b2.appendChild(swatches(beatT,'bgPlay',k=>{beatT=k;localStorage.setItem('pbeat',k);lookPlayer();closeSheet();toast(t('beatSet'))}))}),'pri');mk(bb,t('cancel'),openSettings)}));
     {b.appendChild(el('lbl','⏻ Power: اللمعة والنجوم والبتلات'));const c2=el('chips'),p=localStorage.getItem('pfx')!=='0';
     [['1','Power On'],['0','Power Off']].forEach(([v,n])=>mk(c2,n,()=>{localStorage.setItem('pfx',v);openSettings()},(v==='1')===p?'act':''));b.appendChild(c2)}
@@ -1331,14 +1338,15 @@ function openSettings(){
     b.appendChild(swatches(mainT,'bgMain',k=>{mainT=k;saveSet();applyLook();openSettings()}));
     b.appendChild(el('lbl',t('playerTheme')));
     b.appendChild(swatches(playT,'bgPlay',k=>{playT=k;saveSet();applyLook();openSettings()}));
-    const au=getAuth();if(au){b.appendChild(el('mu',t('loggedAs')+' '+au.u));mk(b,t('logout'),()=>{localStorage.removeItem(AUTH_K);closeSheet();showLogin()},'dng')}
+    const au=getAuth();if(au){b.appendChild(el('mu',t('loggedAs')+' '+au.u));
+      if(au.fam){const box=el('fambox');box.style.cssText='display:grid;gap:8px';b.appendChild(box);famBox(box);lastOk=0;Promise.resolve(gate()).then(()=>famBox(box))}mk(b,t('logout'),()=>{localStorage.removeItem(AUTH_K);closeSheet();showLogin()},'dng')}
     b.appendChild(el('cr',t('by')+' · ادهم'));
   });
 }
 
 /* ---- player widgets: vinyl / pulse vinyl / cassette / widescreen / heartbeat ---- */
-Object.assign(T.ar,{beatTh:'تغيير ثيم نبض الويدجت',beatAsk:'تغيّر خلفية شاشة النبض بس؟ باقي الشاشات مش هتتأثر.',ok:'موافق',cancel:'إلغاء',beatDef:'الأصلي (شاشة سودا)',beatReset:'رجعنا للثيم الأصلي',beatSet:'تم تغيير ثيم النبض',vol:'مستوى الصوت',volHint:'من 5% لحد 200%'});
-Object.assign(T.en,{beatTh:'Change heartbeat theme',beatAsk:'Change the background of the heartbeat screen only?',ok:'OK',cancel:'Cancel',beatDef:'Original (black screen)',beatReset:'Back to the original theme',beatSet:'Heartbeat theme changed',vol:'Volume',volHint:'5% to 200%'});
+Object.assign(T.ar,{beatTh:'تغيير ثيم نبض الويدجت',beatAsk:'تغيّر خلفية شاشة النبض بس؟ باقي الشاشات مش هتتأثر.',ok:'موافق',cancel:'إلغاء',beatDef:'الأصلي (الصورة)',beatBlk:'شاشة سودا',beatDark:'الشاشة بقت سودا',beatReset:'رجعنا للثيم الأصلي',beatSet:'تم تغيير ثيم النبض',vol:'مستوى الصوت',volHint:'من 5% لحد 200%'});
+Object.assign(T.en,{beatTh:'Change heartbeat theme',beatAsk:'Change the background of the heartbeat screen only?',ok:'OK',cancel:'Cancel',beatDef:'Original (photo)',beatBlk:'Black screen',beatDark:'Screen is black',beatReset:'Back to the original theme',beatSet:'Heartbeat theme changed',vol:'Volume',volHint:'5% to 200%'});
 Object.assign(T.ar,{ctl:'لوحة التحكم',ctlSound:'التحكم في الصوت الخارج',pre:'إعدادات جاهزة',p0:'عادي',p1:'باس قوي',p2:'صوت صافي',p3:'روك',p4:'هادي',bass:'الباص (الجهير)',treb:'الحدة (الطبقات العالية)',eqT:'الإكوالايزر',bal:'التوازن يمين / شمال',spd:'سرعة التشغيل',compT:'حماية من التشويش عند الصوت العالي',on:'شغال',off:'متوقف',rst:'إعادة ضبط الكل',balL:'شمال',balR:'يمين',ctlNote:'لو غيّرت الباص أو الحدة أو الإكوالايزر أو رفعت الصوت فوق 100% الصوت بيعدي على معالج صوت داخل التطبيق.'});
 Object.assign(T.en,{ctl:'Control panel',ctlSound:'Output sound controls',pre:'Presets',p0:'Flat',p1:'Bass boost',p2:'Vocal',p3:'Rock',p4:'Soft',bass:'Bass',treb:'Treble (sharpness)',eqT:'Equalizer',bal:'Balance left / right',spd:'Playback speed',compT:'Distortion guard at high volume',on:'on',off:'off',rst:'Reset all',balL:'L',balR:'R',ctlNote:'Changing bass, treble, EQ or going over 100% routes audio through an in-app sound processor.'});
 const WG_KEYS=['disc','pulse','cassette','wide','beat','monitor'];
@@ -1521,34 +1529,57 @@ function wgChoices(b,after){
   WG_KEYS.forEach(k=>mk(b,t('wg_'+k),()=>{wgT=k;saveSet();lookPlayer();renderWidget(true);wakeAudio();if(after)after()},k===wgT?'act':''));
 }
 const _wc=wgChoices;
-{let lt=0;$('wg').addEventListener('click',()=>{if(wgT!=='beat'&&wgT!=='monitor')return;const n=Date.now();if(n-lt<380){lt=0;if(beatT){beatT='';localStorage.removeItem('pbeat');lookPlayer();toast(t('beatReset'))}}else lt=n})}
+{let lt=0;$('wg').addEventListener('click',()=>{if(wgT!=='beat'&&wgT!=='monitor')return;const n=Date.now();if(n-lt<380){lt=0;if(beatT==='black'){beatT='';localStorage.removeItem('pbeat');toast(t('beatReset'))}else{beatT='black';localStorage.setItem('pbeat',beatT);toast(t('beatDark'))}lookPlayer()}else lt=n})}
 $('pStyle').onclick=()=>openSheet(t('wgTitle'),b=>wgChoices(b,closeSheet));
 
 /* ---- login video background (with sound until sign-in) ---- */
 const SCN=(()=>{
-let built=false,userMuted=false,raf=0;
+let built=false,userMuted=false,timer=0,last=-1,stuck=0;
 const vid=()=>document.getElementById('lvid'),btn=()=>document.getElementById('lsnd');
-function loop(){const v=vid(),c=document.getElementById('lbg');if(!v||!c)return;if(v.readyState>=2)c.getContext('2d').drawImage(v,0,0,256,144);raf=requestAnimationFrame(loop)}
+/* every 250ms: refresh the background copy, and restart the video if it stopped */
+function tick(){const v=vid(),c=document.getElementById('lbg');if(!v||!c||document.hidden)return;
+  if(v.readyState>=2)c.getContext('2d').drawImage(v,0,0,64,36);
+  if(v.ended){v.currentTime=0;v.play().catch(()=>{});return}
+  stuck=v.currentTime===last?stuck+1:0;last=v.currentTime;
+  if(stuck===8){v.play().catch(()=>{})}else if(stuck>=16){stuck=0;v.currentTime=0;v.play().catch(()=>{v.muted=true;btn().textContent='🔇';v.play().catch(()=>{})})}
+}
 function snd(on){const v=vid();if(!v)return;v.muted=!on;btn().textContent=on?'🔊':'🔇'}
 function start(){
   const c=document.getElementById('lscene');if(!c)return;
   if(!built){
-    c.innerHTML='<canvas id="lbg" width="256" height="144"></canvas><video id="lvid" src="login-bg.mp4" autoplay loop playsinline webkit-playsinline preload="auto"></video>';
+    c.innerHTML='<canvas id="lbg" width="64" height="36"></canvas><video id="lvid" src="login-bg.mp4" autoplay loop playsinline webkit-playsinline preload="auto"></video>';
     const lg=$('login');
     const unlock=e=>{if(e.target.closest&&e.target.closest('#lsnd'))return;const v=vid();if(v&&v.muted&&!userMuted&&!lg.hidden){snd(true);v.play().catch(()=>{})}};
     ['click','touchend','keydown'].forEach(n=>lg.addEventListener(n,unlock));
     btn().onclick=()=>{const v=vid();userMuted=!v.muted;snd(v.muted);v.play().catch(()=>{})};
     built=true;
   }
-  const v=vid();userMuted=false;v.currentTime=0;v.muted=false;cancelAnimationFrame(raf);loop();
+  const v=vid();userMuted=false;v.currentTime=0;v.muted=false;clearInterval(timer);stuck=0;timer=setInterval(tick,250);
   v.play().then(()=>snd(true)).catch(()=>{v.muted=true;btn().textContent='🔇';v.play().catch(()=>{})});
 }
-function stop(){cancelAnimationFrame(raf);const v=vid();if(v){v.pause();v.muted=true}}
+function stop(){clearInterval(timer);const v=vid();if(v){v.pause();v.muted=true}}
 return{start,stop};
 })();
 
 /* ---- login / one device per account ---- */
-const AUTH_K='pauth',DEV_K='pdev',OFF_K='poff';
+const AUTH_K='pauth',DEV_K='pdev',OFF_K='poff',APP='full';
+let famMode=false;
+function setFam(on){famMode=on;$('fnote').hidden=!on;$('lerr').textContent='';$('lf').querySelector('h2').textContent=on?'الاشتراك العائلي':t('loginTitle');$('lfam').textContent=on?'رجوع لتسجيل الدخول العادي':'الاشتراك العائلي'}
+const WHERE={is_lite:'الحساب ده تبع النسخة لايت',is_reg:'الحساب ده تبع النسخة العادية',is_fam:'الحساب ده تبع الاشتراك العائلي، دوس على زرار «الاشتراك العائلي»'};
+const DENY={full:'لقد وصلت للحد الأقصى للاشتراك العائلي',off:'الاشتراك ده متلغي، تواصل مع المطور'};
+const whyNo=r=>r.s===409?(famMode&&r.j.e!=='is_fam'?'ده مش حساب اشتراك عائلي، ':'')+(WHERE[r.j.e]||t('wrongCreds')):r.s===403?(DENY[r.j.e]||t('otherDev')):r.s===429?t('locked'):t('wrongCreds');
+/* keep the family details (manager, count, names) up to date */
+function saveFamInfo(f){const au=getAuth();if(!au)return;if(f)au.fam=f;else delete au.fam;localStorage.setItem(AUTH_K,JSON.stringify(au))}
+function famBox(box){
+  const f=(getAuth()||{}).fam;box.innerHTML='';if(!f)return;
+  box.appendChild(el('lbl','👨‍👩‍👧 الاشتراك العائلي'));
+  if(f.mgr){
+    box.appendChild(el('mu','إنت المدير · المشتركين بنفس كلمة المرور: '+f.count+' من '+f.max));
+    (f.names||[]).forEach((n,i)=>box.appendChild(el('mu',(i+1)+'. '+(n||'لسه مكتبش اسمه')+(i===0?' (المدير)':''))));
+  }
+  box.appendChild(el('mu','لو عايز تلغي الاشتراك تواصل مع المطور'));
+  const l=document.createElement('a');l.href='https://t.me/Love22762552';l.target='_blank';l.rel='noopener';l.textContent='@Love22762552';l.dir='ltr';l.style.cssText='color:var(--ac);text-align:center';box.appendChild(l);
+}
 const L2=(ar,en)=>lang==='ar'?ar:en;
 const plog=m=>{try{const q=ls('plog',[]);q.push([Date.now(),m]);localStorage.setItem('plog',JSON.stringify(q.slice(-20)))}catch(e){}};
 const lastWhy=()=>{const q=ls('plog',[]).filter(x=>!/ok$/.test(x[1])).slice(-1)[0];return q?t('lastWhy')+': '+q[1]+' · '+new Date(q[0]).toLocaleString(lang):''};
@@ -1560,7 +1591,8 @@ async function hashPw(p,salt){
 }
 function loginDone(){$('login').hidden=true;SCN.stop();$('lp').value='';$('ldbg').textContent=''}
 const getAuth=()=>{const v=ls(AUTH_K,null);return v&&v.u&&v.k?v:null};
-function devId(){let d=localStorage.getItem(DEV_K);if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem(DEV_K,d)}return d}
+function devId(){let d=localStorage.getItem(DEV_K),hw='';try{hw=window.Android&&Android.deviceId?Android.deviceId():''}catch(e){}
+  if(hw.length>=8&&(!d||d.startsWith('a-'))){d='a-'+hw;localStorage.setItem(DEV_K,d)}if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem(DEV_K,d)}return d}
 async function api(path,body){
   let r;
   try{r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
@@ -1571,30 +1603,30 @@ async function api(path,body){
 const natQ={};let natN=0;
 window.onNativeHttp=(id,s,text)=>{const q=natQ[id];if(!q)return;delete natQ[id];if(!s){q[1](new Error('offline'));return}let j={};try{j=JSON.parse(text)}catch(e){}q[0]({ok:s>=200&&s<300,s,j})};
 function natPost(url,body){return new Promise((res,rej)=>{const id=++natN;natQ[id]=[res,rej];Android.post(id,url,body)})}
-function showLogin(msg){$('ask').hidden=true;a.pause();const w=$('login').hidden;$('login').hidden=false;$('lerr').textContent=msg||'';$('ldbg').textContent=lastWhy();$('lp').value='';if(w)SCN.start()}
+function showLogin(msg){$('ask').hidden=true;a.pause();const w=$('login').hidden;$('login').hidden=false;setFam(false);$('lerr').textContent=msg||'';$('ldbg').textContent=lastWhy();$('lp').value='';if(w)SCN.start()}
 $('lf').onsubmit=async e=>{
   e.preventDefault();
   const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p)return;
   const b=$('lb');b.disabled=true;$('lerr').textContent='';
   let net=false;
   try{
-    const r=await api('/login',{u,p,d:devId()});
+    const r=await api('/login',{u,p,d:devId(),app:APP,fam:famMode});
     if(r.ok){
-      localStorage.setItem(AUTH_K,JSON.stringify({u:r.j.u,k:r.j.k}));
-      try{const salt=devId()+u.toLowerCase(),h=await hashPw(p,salt);if(h)localStorage.setItem(OFF_K,JSON.stringify({u:r.j.u,s:salt,h,k:r.j.k}))}catch(e2){}
+      localStorage.setItem(AUTH_K,JSON.stringify({u:r.j.u,k:r.j.k,fam:r.j.fam}));
+      try{const salt=devId()+u.toLowerCase(),h=await hashPw(p,salt);if(h)localStorage.setItem(OFF_K,JSON.stringify({u:r.j.u,s:salt,h,k:r.j.k,fam:r.j.fam}))}catch(e2){}
       plog('login ok');loginDone();needName(r.j.n);
     }else if(r.s>=500||r.s===404)net=true;
     else{
       plog(L2('دخول مرفوض ('+r.s+')','login refused ('+r.s+')'));
       if(r.s===401){const o=ls(OFF_K,null);if(o&&o.u.toLowerCase()===u.toLowerCase())localStorage.removeItem(OFF_K)}
-      $('lerr').textContent=r.s===403?t('otherDev'):r.s===429?t('locked'):t('wrongCreds');
+      $('lerr').textContent=whyNo(r);
     }
   }catch(err){net=true}
   if(net){
     const o=ls(OFF_K,null);
     if(o&&o.u.toLowerCase()===u.toLowerCase()){
       let h=null;try{h=await hashPw(p,o.s)}catch(e3){}
-      if(h&&h===o.h){localStorage.setItem(AUTH_K,JSON.stringify({u:o.u,k:o.k}));plog('offline login ok');loginDone();toast(t('offIn'))}
+      if(h&&h===o.h){localStorage.setItem(AUTH_K,JSON.stringify({u:o.u,k:o.k,fam:o.fam}));plog('offline login ok');loginDone();toast(t('offIn'))}
       else $('lerr').textContent=t('wrongCreds');
     }else $('lerr').textContent=t('noNet')+' · '+t('firstOnline');
   }
@@ -1627,16 +1659,17 @@ function gate(){
   if(Date.now()-lastOk<60000)return;
   gating=(async()=>{
     try{
-      const r=await api('/check',{u:au.u,k:au.k,d:devId()});
+      const r=await api('/check',{u:au.u,k:au.k,d:devId(),app:APP});
       lastOk=Date.now();
-      if(r.ok)needName(r.j.n);
-      if(r.s===401||r.s===403){plog(L2('السيرفر أنهى الجلسة ('+r.s+(r.j.e?' '+r.j.e:'')+')','server ended session ('+r.s+(r.j.e?' '+r.j.e:'')+')'));localStorage.removeItem(AUTH_K);showLogin(r.j.e==='device'?t('otherDev'):t('sessionEnded'))}
+      if(r.ok){saveFamInfo(r.j.fam);needName(r.j.n)}
+      if(r.s===401||r.s===403){plog(L2('السيرفر أنهى الجلسة ('+r.s+(r.j.e?' '+r.j.e:'')+')','server ended session ('+r.s+(r.j.e?' '+r.j.e:'')+')'));localStorage.removeItem(AUTH_K);showLogin(r.j.e==='device'?t('otherDev'):WHERE[r.j.e]||DENY[r.j.e]||t('sessionEnded'))}
     }catch(e){/* offline: keep working, retry when online */}
     finally{gating=null}
   })();
   return gating;
 }
 addEventListener('online',()=>{if(getAuth())gate()});
+$('lfam').onclick=()=>setFam(!famMode);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getAuth())gate()});
 
 if(!window.renderWidget)window.renderWidget=()=>{};
