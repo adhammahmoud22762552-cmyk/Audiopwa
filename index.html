@@ -142,18 +142,6 @@ html[data-beat="1"] #pl{background:#000!important}
 .cr{text-align:center;color:var(--mu);font-size:.85rem;padding-top:6px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ac);color:var(--on);padding:8px 16px;border-radius:20px;z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.show{opacity:1}
-/* login */
-#login{position:fixed;inset:0;z-index:90;background:linear-gradient(#0005,#000c),var(--artM) center/cover no-repeat,var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
-.lbox{width:100%;max-width:360px;display:grid;gap:12px;background:#000a;color:#fff;padding:24px 20px;border-radius:22px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.lbox h2{text-align:center;font-size:1.3rem}
-.lbox input{width:100%;font:inherit;color:#fff;background:#ffffff1f;border:0;border-radius:12px;padding:12px 14px;direction:ltr;text-align:start}
-.lbox input::placeholder{color:#ffffff99}
-.lbox button{padding:12px;border-radius:12px}
-.lbox button:disabled{opacity:.5}
-#lfam{background:#ffffff1f;color:#fff;border:1px solid #ffffff40}
-#fnote{text-align:center;font-size:.85rem;line-height:1.9;color:#ffe0c2}#fnote a{color:#8fd0ff;font-weight:700}
-#lerr{color:#ff9a9a;text-align:center;min-height:1.3em;font-size:.92rem}
-#ldbg{color:#ffffff88;text-align:center;font-size:.75rem;min-height:1em;direction:auto}
 #permBar{margin:4px 16px 8px;background:var(--ac);color:var(--on);font-weight:700;border-radius:14px;padding:12px}
 .vl{display:flex;align-items:center;gap:8px;min-width:0}
 .t .th,.qr .th{width:38px;height:38px;border-radius:10px;background:center/cover;flex:none}
@@ -221,14 +209,6 @@ html[data-beat="1"] #pl{background:#000!important}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes shine{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.disc,.eq i,.nm{animation:none}}
-/* ---- login video background ---- */
-#lscene{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#4a2a12,#1a0d06 70%,#0a0d1a)}
-#lbg{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;opacity:.35}
-#lvid{position:absolute;left:0;top:calc(4% + env(safe-area-inset-top));width:100%;height:52%;object-fit:contain;background:transparent}
-#lsnd{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;width:46px;height:46px;padding:0;border-radius:50%;font-size:1.3rem;background:#0008;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.lbox{position:relative;z-index:2;background:#000c;-webkit-backdrop-filter:none;backdrop-filter:none}
-#lsnd{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#login{background:#0a0d1a;align-items:flex-end;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 /* main theme visible */
 #app::before{top:0!important;bottom:0;height:auto!important;opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important;background-position:center top!important}
 #app::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 0,#0003 60%,#0006);pointer-events:none;z-index:0}
@@ -388,12 +368,6 @@ button.act{border:2px solid var(--tx)!important}
 
 <div id="sheet"><div class="sbox"><h3 id="sT"></h3><div id="sB" style="display:grid;gap:10px"></div></div></div>
 <div id="ask" hidden><form id="af"><h2>اكتب اسمك</h2><input id="an" maxlength="60" autocomplete="name" required><div id="ae"></div><button class="sb pri">متابعة</button></form></div>
-<div id="login" hidden><div id="lscene"></div><button type="button" id="lsnd" aria-label="sound">🔇</button><form class="lbox" id="lf" autocomplete="on"><h2 data-i="loginTitle"></h2>
-  <input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
-  <input id="lp" name="password" type="password" autocomplete="current-password">
-  <div id="lerr"></div><div id="ldbg"></div><button class="pri" id="lb" type="submit" data-i="login"></button>
-  <div id="fnote" hidden>لو عايز اشتراك عائلي تواصل مع المطور على تليجرام<br><a href="https://t.me/Love22762552" target="_blank" rel="noopener" dir="ltr">@Love22762552</a></div>
-  <button type="button" id="lfam">الاشتراك العائلي</button></form></div>
 <div id="toast"></div>
 <div id="zapfx" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"><path d="M0 22L18 34L12 38L34 45L27 49L50 50M100 28L80 36L88 41L64 44L72 49L50 50M8 92L24 72L18 70L38 60L32 57L50 50M94 88L76 70L84 67L62 59L68 55L50 50" stroke-width=".9" stroke-linejoin="bevel"/></svg></div>
 <input type="file" id="f" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.opus,.wma,.amr,.mka,.weba" multiple hidden>
@@ -875,7 +849,7 @@ function lookPlayer(){const h=document.documentElement,b=wgT==='beat'||wgT==='mo
 function applyLook(){
   const h=document.documentElement;h.lang=lang;h.dir=lang==='ar'?'rtl':'ltr';h.dataset.main=mainT;h.style.setProperty('--artM',art(mainT,'bgMain'));lookPlayer();
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
-  $('q').placeholder=t('search');$('lu').placeholder=t('user');$('lp').placeholder=t('pass');$('bSet').title=t('settings');$('bPl').title=t('playlists');$('bFav').title=t('fav');
+  $('q').placeholder=t('search');$('bSet').title=t('settings');$('bPl').title=t('playlists');$('bFav').title=t('fav');
   document.querySelector('meta[name=theme-color]').content=getComputedStyle(h).getPropertyValue('--bg').trim();
   render();syncNow();if(window.MM)MM.sync();
 }
@@ -1318,6 +1292,7 @@ $('pArt').onclick=()=>openSheet(t('beatTh'),b=>{
 });
 function openSettings(){
   openSheet(t('settings'),b=>{
+    nameBox(b);
     b.appendChild(el('lbl',t('language')));
     const c=el('chips');
     [['ar','العربية'],['en','English'],['fr','Français'],['ru','Русский']].forEach(([k,n])=>mk(c,n,()=>{lang=k;saveSet();applyLook();openSettings()},k===lang?'act':''));
@@ -1338,8 +1313,6 @@ function openSettings(){
     b.appendChild(swatches(mainT,'bgMain',k=>{mainT=k;saveSet();applyLook();openSettings()}));
     b.appendChild(el('lbl',t('playerTheme')));
     b.appendChild(swatches(playT,'bgPlay',k=>{playT=k;saveSet();applyLook();openSettings()}));
-    const au=getAuth();if(au){b.appendChild(el('mu',t('loggedAs')+' '+au.u));
-      if(au.fam){const box=el('fambox');box.style.cssText='display:grid;gap:8px';b.appendChild(box);famBox(box);lastOk=0;Promise.resolve(gate()).then(()=>famBox(box))}mk(b,t('logout'),()=>{localStorage.removeItem(AUTH_K);closeSheet();showLogin()},'dng')}
     b.appendChild(el('cr',t('by')+' · ادهم'));
   });
 }
@@ -1532,65 +1505,9 @@ const _wc=wgChoices;
 {let lt=0;$('wg').addEventListener('click',()=>{if(wgT!=='beat'&&wgT!=='monitor')return;const n=Date.now();if(n-lt<380){lt=0;if(beatT==='black'){beatT='';localStorage.removeItem('pbeat');toast(t('beatReset'))}else{beatT='black';localStorage.setItem('pbeat',beatT);toast(t('beatDark'))}lookPlayer()}else lt=n})}
 $('pStyle').onclick=()=>openSheet(t('wgTitle'),b=>wgChoices(b,closeSheet));
 
-/* ---- login video background (with sound until sign-in) ---- */
-const SCN=(()=>{
-let built=false,userMuted=false,timer=0,last=-1,stuck=0;
-const vid=()=>document.getElementById('lvid'),btn=()=>document.getElementById('lsnd');
-/* every 250ms: refresh the background copy, and restart the video if it stopped */
-function tick(){const v=vid(),c=document.getElementById('lbg');if(!v||!c||document.hidden)return;
-  if(v.readyState>=2)c.getContext('2d').drawImage(v,0,0,64,36);
-  if(v.ended){v.currentTime=0;v.play().catch(()=>{});return}
-  stuck=v.currentTime===last?stuck+1:0;last=v.currentTime;
-  if(stuck===8){v.play().catch(()=>{})}else if(stuck>=16){stuck=0;v.currentTime=0;v.play().catch(()=>{v.muted=true;btn().textContent='🔇';v.play().catch(()=>{})})}
-}
-function snd(on){const v=vid();if(!v)return;v.muted=!on;btn().textContent=on?'🔊':'🔇'}
-function start(){
-  const c=document.getElementById('lscene');if(!c)return;
-  if(!built){
-    c.innerHTML='<canvas id="lbg" width="64" height="36"></canvas><video id="lvid" src="login-bg.mp4" autoplay loop playsinline webkit-playsinline preload="auto"></video>';
-    const lg=$('login');
-    const unlock=e=>{if(e.target.closest&&e.target.closest('#lsnd'))return;const v=vid();if(v&&v.muted&&!userMuted&&!lg.hidden){snd(true);v.play().catch(()=>{})}};
-    ['click','touchend','keydown'].forEach(n=>lg.addEventListener(n,unlock));
-    btn().onclick=()=>{const v=vid();userMuted=!v.muted;snd(v.muted);v.play().catch(()=>{})};
-    built=true;
-  }
-  const v=vid();userMuted=false;v.currentTime=0;v.muted=false;clearInterval(timer);stuck=0;timer=setInterval(tick,250);
-  v.play().then(()=>snd(true)).catch(()=>{v.muted=true;btn().textContent='🔇';v.play().catch(()=>{})});
-}
-function stop(){clearInterval(timer);const v=vid();if(v){v.pause();v.muted=true}}
-return{start,stop};
-})();
-
-/* ---- login / one device per account ---- */
-const AUTH_K='pauth',DEV_K='pdev',OFF_K='poff',APP='full';
-let famMode=false;
-function setFam(on){famMode=on;$('fnote').hidden=!on;$('lerr').textContent='';$('lf').querySelector('h2').textContent=on?'الاشتراك العائلي':t('loginTitle');$('lfam').textContent=on?'رجوع لتسجيل الدخول العادي':'الاشتراك العائلي'}
-const WHERE={is_lite:'الحساب ده تبع النسخة لايت',is_reg:'الحساب ده تبع النسخة العادية',is_fam:'الحساب ده تبع الاشتراك العائلي، دوس على زرار «الاشتراك العائلي»'};
-const DENY={full:'لقد وصلت للحد الأقصى للاشتراك العائلي',off:'الاشتراك ده متلغي، تواصل مع المطور'};
-const whyNo=r=>r.s===409?(famMode&&r.j.e!=='is_fam'?'ده مش حساب اشتراك عائلي، ':'')+(WHERE[r.j.e]||t('wrongCreds')):r.s===403?(DENY[r.j.e]||t('otherDev')):r.s===429?t('locked'):t('wrongCreds');
-/* keep the family details (manager, count, names) up to date */
-function saveFamInfo(f){const au=getAuth();if(!au)return;if(f)au.fam=f;else delete au.fam;localStorage.setItem(AUTH_K,JSON.stringify(au))}
-function famBox(box){
-  const f=(getAuth()||{}).fam;box.innerHTML='';if(!f)return;
-  box.appendChild(el('lbl','👨‍👩‍👧 الاشتراك العائلي'));
-  if(f.mgr){
-    box.appendChild(el('mu','إنت المدير · المشتركين بنفس كلمة المرور: '+f.count+' من '+f.max));
-    (f.names||[]).forEach((n,i)=>box.appendChild(el('mu',(i+1)+'. '+(n||'لسه مكتبش اسمه')+(i===0?' (المدير)':''))));
-  }
-  box.appendChild(el('mu','لو عايز تلغي الاشتراك تواصل مع المطور'));
-  const l=document.createElement('a');l.href='https://t.me/Love22762552';l.target='_blank';l.rel='noopener';l.textContent='@Love22762552';l.dir='ltr';l.style.cssText='color:var(--ac);text-align:center';box.appendChild(l);
-}
-const L2=(ar,en)=>lang==='ar'?ar:en;
-const plog=m=>{try{const q=ls('plog',[]);q.push([Date.now(),m]);localStorage.setItem('plog',JSON.stringify(q.slice(-20)))}catch(e){}};
-const lastWhy=()=>{const q=ls('plog',[]).filter(x=>!/ok$/.test(x[1])).slice(-1)[0];return q?t('lastWhy')+': '+q[1]+' · '+new Date(q[0]).toLocaleString(lang):''};
-async function hashPw(p,salt){
-  if(!(window.crypto&&crypto.subtle))return null;
-  const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']);
-  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:120000,hash:'SHA-256'},k,256);
-  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-}
-function loginDone(){$('login').hidden=true;SCN.stop();$('lp').value='';$('ldbg').textContent=''}
-const getAuth=()=>{const v=ls(AUTH_K,null);return v&&v.u&&v.k?v:null};
+/* ---- no login: count devices + the person's name ---- */
+const DEV_K='pdev',APP='full';
+const ST_K='pstat-'+APP,NM_K='pperson-'+APP,USED_K='pused-'+APP,FIRST_K='pfirst-'+APP;
 function devId(){let d=localStorage.getItem(DEV_K),hw='';try{hw=window.Android&&Android.deviceId?Android.deviceId():''}catch(e){}
   if(hw.length>=8&&(!d||d.startsWith('a-'))){d='a-'+hw;localStorage.setItem(DEV_K,d)}if(!d||d.length<8){d=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));localStorage.setItem(DEV_K,d)}return d}
 async function api(path,body){
@@ -1603,74 +1520,70 @@ async function api(path,body){
 const natQ={};let natN=0;
 window.onNativeHttp=(id,s,text)=>{const q=natQ[id];if(!q)return;delete natQ[id];if(!s){q[1](new Error('offline'));return}let j={};try{j=JSON.parse(text)}catch(e){}q[0]({ok:s>=200&&s<300,s,j})};
 function natPost(url,body){return new Promise((res,rej)=>{const id=++natN;natQ[id]=[res,rej];Android.post(id,url,body)})}
-function showLogin(msg){$('ask').hidden=true;a.pause();const w=$('login').hidden;$('login').hidden=false;setFam(false);$('lerr').textContent=msg||'';$('ldbg').textContent=lastWhy();$('lp').value='';if(w)SCN.start()}
-$('lf').onsubmit=async e=>{
-  e.preventDefault();
-  const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p)return;
-  const b=$('lb');b.disabled=true;$('lerr').textContent='';
-  let net=false;
-  try{
-    const r=await api('/login',{u,p,d:devId(),app:APP,fam:famMode});
-    if(r.ok){
-      localStorage.setItem(AUTH_K,JSON.stringify({u:r.j.u,k:r.j.k,fam:r.j.fam}));
-      try{const salt=devId()+u.toLowerCase(),h=await hashPw(p,salt);if(h)localStorage.setItem(OFF_K,JSON.stringify({u:r.j.u,s:salt,h,k:r.j.k,fam:r.j.fam}))}catch(e2){}
-      plog('login ok');loginDone();needName(r.j.n);
-    }else if(r.s>=500||r.s===404)net=true;
-    else{
-      plog(L2('دخول مرفوض ('+r.s+')','login refused ('+r.s+')'));
-      if(r.s===401){const o=ls(OFF_K,null);if(o&&o.u.toLowerCase()===u.toLowerCase())localStorage.removeItem(OFF_K)}
-      $('lerr').textContent=whyNo(r);
-    }
-  }catch(err){net=true}
-  if(net){
-    const o=ls(OFF_K,null);
-    if(o&&o.u.toLowerCase()===u.toLowerCase()){
-      let h=null;try{h=await hashPw(p,o.s)}catch(e3){}
-      if(h&&h===o.h){localStorage.setItem(AUTH_K,JSON.stringify({u:o.u,k:o.k,fam:o.fam}));plog('offline login ok');loginDone();toast(t('offIn'))}
-      else $('lerr').textContent=t('wrongCreds');
-    }else $('lerr').textContent=t('noNet')+' · '+t('firstOnline');
-  }
-  b.disabled=false;
-};
-/* the person's name, shown to the admin next to the username */
-async function sendName(n){
-  const au=getAuth();if(!au)return false;
-  try{const r=await api('/name',{u:au.u,k:au.k,d:devId(),n});if(r.ok){localStorage.removeItem('puname');return true}}catch(e){}
-  return false;
+const L2=(ar,en)=>lang==='ar'?ar:en;
+async function info(){
+  let first=+localStorage.getItem(FIRST_K);if(!first){first=Date.now();localStorage.setItem(FIRST_K,first)}
+  let model='';
+  try{model=window.Android&&Android.model?Android.model():''}catch(e){}
+  if(!model){const ua=navigator.userAgent,os=(/\(([^)]*)\)/.exec(ua)||[])[1]||ua;
+    try{const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);model=h.model?h.model+' · '+navigator.userAgentData.platform+' '+h.platformVersion:os}catch(e){model=os}}
+  return{d:devId(),app:APP,via:window.Android?'apk':matchMedia('(display-mode: standalone)').matches||navigator.standalone?'pwa':'web',
+    model,used:localStorage.getItem(USED_K)?1:0,first,at:Date.now(),n:localStorage.getItem(NM_K)||''};
 }
-function needName(n){
-  if(n!=='')return; /* already named, or an old server */
-  const au=getAuth(),w=ls('puname',null);
-  if(w&&au&&w.u===au.u){sendName(w.n);return}
-  if($('ask').hidden){a.pause();$('an').value='';$('ae').textContent='';$('ask').hidden=false}
+/* web version: the waiting report lives in IndexedDB so the service worker can send it with the app closed */
+const box=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('vybe-stats',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const db=o.result,tx=db.transaction('s',mode),q=fn(tx.objectStore('s'));tx.oncomplete=()=>{db.close();res(q&&q.result)};tx.onerror=()=>{db.close();rej(tx.error)}}});
+async function flush(){
+  if(window.Android||!navigator.onLine)return;
+  try{const k='ping-'+APP,body=await box('readonly',s=>s.get(k));if(!body)return;
+    const r=await fetch(API+'/ping',{method:'POST',headers:{'content-type':'application/json'},body});
+    if(r.ok&&await box('readonly',s=>s.get(k))===body)await box('readwrite',s=>s.delete(k));
+  }catch(e){}
+}
+/* at most one report a day, plus one when something changes */
+async function report(){
+  try{
+    const d=await info(),sig=[new Date().toDateString(),d.used,d.via].join('|');
+    if(localStorage.getItem(ST_K)!==sig){
+      if(window.Android){if(!Android.stats)return;Android.stats(API+'/ping',JSON.stringify(d))}
+      else{await box('readwrite',s=>s.put(JSON.stringify(d),'ping-'+APP));
+        if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.sync&&r.sync.register('vybe-stats')).catch(()=>{})}
+      localStorage.setItem(ST_K,sig);
+    }
+    flush();
+  }catch(e){}
+}
+/* "used" = actually played a song or a video */
+document.addEventListener('play',()=>{if(!localStorage.getItem(USED_K)){localStorage.setItem(USED_K,'1');report()}},true);
+addEventListener('online',report);
+addEventListener('appinstalled',report);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)report()});
+/* the name is shown in Settings */
+function nameBox(b){const n=localStorage.getItem(NM_K);if(n){b.appendChild(el('lbl',L2('اسمك','Your name')));b.appendChild(el('mu',n))}}
+/* required on first start; needs internet. A server that fails (daily limit...) never locks anyone out */
+function askName(){
+  if(localStorage.getItem(NM_K))return;
+  $('ask').querySelector('h2').textContent=L2('اكتب اسمك','Type your name');$('af').querySelector('button').textContent=L2('متابعة','Continue');
+  a.pause();$('ask').hidden=false;
 }
 $('af').onsubmit=async e=>{
   e.preventDefault();
-  const n=$('an').value.trim(),au=getAuth();if(!n||!au)return;
-  localStorage.setItem('puname',JSON.stringify({u:au.u,n}));
-  $('ask').hidden=true;
-  if(!await sendName(n))toast('الاسم هيتبعت لما النت يرجع');
+  const n=$('an').value.replace(/\s+/g,' ').trim(),g=$('af').querySelector('button'),say=m=>$('ae').textContent=m;
+  if(g.disabled)return;
+  if(n.length<2){say(L2('اكتب اسمك الأول','Please type your name'));return}
+  const noNet=L2('لازم يكون فيه نت عشان تكمل','You need internet to continue');
+  if(!navigator.onLine){say(noNet);return}
+  g.disabled=true;say('');
+  let sent=false,reached=false,name=n;
+  try{const d=await info();d.n=n;const res=await api('/ping',d);reached=true;if(res.ok&&res.j.ok){sent=true;name=res.j.n||n}}
+  catch(err){/* a server error page has no CORS headers: check that the server answers at all */
+    try{await fetch(API+'/ping',{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});reached=true}catch(e2){}}
+  g.disabled=false;
+  if(!reached){say(noNet);return}
+  localStorage.setItem(NM_K,name);$('ask').hidden=true;
+  if(!sent){localStorage.removeItem(ST_K);report()} /* sent later */
 };
-let gating=null,lastOk=0;
-function gate(){
-  const au=getAuth();
-  if(!au){showLogin();return}
-  if(gating)return gating;
-  if(Date.now()-lastOk<60000)return;
-  gating=(async()=>{
-    try{
-      const r=await api('/check',{u:au.u,k:au.k,d:devId(),app:APP});
-      lastOk=Date.now();
-      if(r.ok){saveFamInfo(r.j.fam);needName(r.j.n)}
-      if(r.s===401||r.s===403){plog(L2('السيرفر أنهى الجلسة ('+r.s+(r.j.e?' '+r.j.e:'')+')','server ended session ('+r.s+(r.j.e?' '+r.j.e:'')+')'));localStorage.removeItem(AUTH_K);showLogin(r.j.e==='device'?t('otherDev'):WHERE[r.j.e]||DENY[r.j.e]||t('sessionEnded'))}
-    }catch(e){/* offline: keep working, retry when online */}
-    finally{gating=null}
-  })();
-  return gating;
-}
-addEventListener('online',()=>{if(getAuth())gate()});
-$('lfam').onclick=()=>setFam(!famMode);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&getAuth())gate()});
+
 
 if(!window.renderWidget)window.renderWidget=()=>{};
 if(window.Android&&Android.media){
@@ -1680,7 +1593,7 @@ if(window.Android&&Android.media){
   const modes=()=>Android.modes(shuffle,repOne?1:repeat?2:0);modes();
   ['shuf','rep'].forEach(i=>$(i).addEventListener('click',()=>{modes();push()}));
   /* a file opened from the file manager */
-  window.takeExt=()=>{if(!getAuth()||!$('login').hidden||!$('ask').hidden)return;const j=Android.takeOpen();if(!j)return;const o=JSON.parse(j);
+  window.takeExt=()=>{if(!$('ask').hidden)return;const j=Android.takeOpen();if(!j)return;const o=JSON.parse(j);
     if(o.video){playExtVideo(o.name,o.src);return}
     tracks=tracks.filter(z=>z.id!==-1);tracks.push({id:-1,name:o.name,size:0,ext:o.src});queue=[-1];playId(-1,true,true)};
   setInterval(()=>{if(!$('splash'))takeExt()},1000);
@@ -1783,7 +1696,7 @@ window.MM=(()=>{
   };
   function piano(){
     return; /* idle tune removed */
-    want=mainT==='ecg'&&!muted&&!document.hidden&&$('login').hidden&&!$('splash')&&a.paused&&state()==='idle';
+    want=mainT==='ecg'&&!muted&&!document.hidden&&!$('splash')&&a.paused&&state()==='idle';
     want?pianoOn():pianoOff();
   }
   a.addEventListener('play',pianoOff);
@@ -1851,7 +1764,7 @@ window.MM=(()=>{
 /* ---- start ---- */
 if('serviceWorker' in navigator&&!NAT)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
 if(NAT)$('addDir').style.display='none';
-applyLook();gate();load().then(()=>{restoreSession();(NAT?nativeSync(true):refreshDirs(true)).then?.(checkPerm);checkPerm()});
+applyLook();askName();report();load().then(()=>{restoreSession();(NAT?nativeSync(true):refreshDirs(true)).then?.(checkPerm);checkPerm()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPerm()});
 setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remove(),700)},2800);
 </script>
@@ -2011,14 +1924,14 @@ V.onended=step;V.onerror=()=>{if(!V.getAttribute('src'))return;const x=list.find
 window.playExtVideo=(name,src)=>{a.pause();if($('vid').hidden){$('vid').hidden=false;document.body.classList.add('vopen');history.pushState({vy:1},'')}list=[{id:'ext',name,ext:src}];play('ext')};
 a.addEventListener('play',()=>V.pause());
 if(window.Android&&Android.setDefault&&!localStorage.getItem('vdef')){const done=()=>{localStorage.setItem('vdef','1');$('def').hidden=true};$('dskip').onclick=done;$('dgo').onclick=()=>{done();Android.setDefault()};
-  const ask=setInterval(()=>{if($('splash')||!$('login').hidden||!$('ask').hidden||!Android.hasPermission())return;clearInterval(ask);$('def').hidden=false},800)}
+  const ask=setInterval(()=>{if($('splash')||!$('ask').hidden||!Android.hasPermission())return;clearInterval(ask);$('def').hidden=false},800)}
 })();
 </script>
 <div id="fx"></div>
 <script>
 /* veil theme: petals always falling, twinkling stars, a shine now and then */
 (()=>{
-  const F=$('fx'),R=Math.random,on=()=>!document.hidden&&!$('splash')&&$('login').hidden&&$('vid').hidden&&localStorage.getItem('pfx')!=='0'&&(k=>k==='custom'||(k!=='snow'&&k!=='storm'&&IMGS.includes(k)))(plOpen()?playT:mainT);
+  const F=$('fx'),R=Math.random,on=()=>!document.hidden&&!$('splash')&&$('vid').hidden&&localStorage.getItem('pfx')!=='0'&&(k=>k==='custom'||(k!=='snow'&&k!=='storm'&&IMGS.includes(k)))(plOpen()?playT:mainT);
   const add=(c,css)=>{const p=document.createElement('i');p.className=c;p.style.cssText=css;F.appendChild(p);return p};
   for(let i=0;i<9;i++){const w=5+R()*5,d=6+R()*5;add('pt',`left:${R()*100}%;width:${w}px;height:${w}px;--x:${R()*120-60}px;animation-duration:${d}s;animation-delay:${-R()*d}s`)}
   for(let i=0;i<8;i++){const w=6+R()*9;add('st',`left:${R()*98}%;top:${R()*98}%;width:${w}px;height:${w}px;animation-duration:${2+R()*3}s;animation-delay:${-R()*5}s`)}
@@ -2033,7 +1946,7 @@ if(window.Android&&Android.setDefault&&!localStorage.getItem('vdef')){const done
 /* night storm: branching lightning and cloud glow, silent */
 (()=>{
   const C=$('storm'),g=C.getContext('2d'),R=Math.random;let S=null,next=1,last=0;
-  const on=()=>!document.hidden&&!$('splash')&&$('login').hidden&&$('vid').hidden&&(plOpen()?playT:mainT)==='storm';
+  const on=()=>!document.hidden&&!$('splash')&&$('vid').hidden&&(plOpen()?playT:mainT)==='storm';
   function branch(x,y,ang,len,wd,out){const p=[[x,y]];for(let i=0;i<len;i++){x+=Math.sin(ang)*14+(R()-.5)*24;y+=Math.cos(ang)*14+(R()-.5)*8;p.push([x,y]);
       if(wd>1&&R()<.11)branch(x,y,ang+(R()<.5?-1:1)*(.5+R()*.7),len*.45|0,wd*.45,out)}out.push({p,wd})}
   function strike(w,h){const x=w*(.1+R()*.8),b=[];if(R()<.8)branch(x,-10,(R()-.5)*.6,(h*(.3+R()*.45))/14|0,3.6,b);return{x,y:h*(.08+R()*.25),b,t:0}}
