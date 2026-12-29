@@ -2238,9 +2238,14 @@ const [c,rng,du]=$('lyProg').children;
 rng.oninput=()=>{if(a.duration)a.currentTime=rng.value/1000*a.duration};
 a.addEventListener('timeupdate',()=>{c.textContent=mmss(a.currentTime);du.textContent=mmss(a.duration);rng.value=a.duration?a.currentTime/a.duration*1000:0});
 const box=document.querySelector('#sheet .sbox');let y0=null,dy=0;
-box.addEventListener('touchstart',e=>{const scrolled=[...box.querySelectorAll('*'),box].some(n=>n.scrollTop>0);y0=scrolled||e.target.type==='range'?null:e.touches[0].clientY;dy=0},{passive:true});
+box.addEventListener('touchstart',e=>{box.style.transition='';const scrolled=[...box.querySelectorAll('*'),box].some(n=>n.scrollTop>0);y0=scrolled||e.target.type==='range'?null:e.touches[0].clientY;dy=0},{passive:true});
 box.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);box.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
-box.addEventListener('touchend',()=>{box.style.transform='';if(y0!==null&&dy>90)closeSheet();y0=null});
+const end=cancel=>{if(y0===null)return;y0=null;const out=!cancel&&dy>90;dy=0;
+  box.style.transition='transform .22s';box.style.transform=out?'translateY(100%)':'';
+  if(out)closeSheet();
+  clearTimeout(box.tm);box.tm=setTimeout(()=>{box.style.transition='none';box.style.transform='';box.offsetHeight;box.style.transition=''},300)};
+box.addEventListener('touchend',()=>end(false));box.addEventListener('touchcancel',()=>end(true));
+new MutationObserver(()=>{if($('sheet').classList.contains('open')){clearTimeout(box.tm);box.style.transition=box.style.transform=''}}).observe($('sheet'),{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>
