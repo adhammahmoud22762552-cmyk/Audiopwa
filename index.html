@@ -352,6 +352,8 @@ button.act{border:2px solid var(--tx)!important}
 #shuf:not(.on),#rep:not(.on){opacity:.4}
 #vmid button{background:#0009!important;border-color:transparent!important}
 [data-main=navy]{--bg:#0b1433;--sf:#162352;--ac:#8fb4ff;--tx:#f1f5ff;--mu:#aebbe0;--on:#0b1433}[data-main=gray]{--bg:#202225;--sf:#303338;--ac:#c9ced6;--tx:#f5f5f5;--mu:#aaaeb5;--on:#202225}[data-play=navy]{--bg:#0b1433;--sf:#162352;--ac:#8fb4ff;--tx:#f1f5ff;--mu:#aebbe0;--on:#0b1433}[data-play=gray]{--bg:#202225;--sf:#303338;--ac:#c9ced6;--tx:#f5f5f5;--mu:#aaaeb5;--on:#202225}#wg[data-s=pulse]{background:#0b1433;border-radius:22px}
+.gi{width:1.25em;height:1.25em;fill:#fff;vertical-align:middle;filter:drop-shadow(0 0 3px #000)}
+#vmid button{background:transparent!important;border:0!important}#vmid .gi{width:30px;height:30px}#vmid #vpp .gi{width:44px;height:44px}
 </style>
 </head>
 <body>
@@ -359,7 +361,7 @@ button.act{border:2px solid var(--tx)!important}
 
 <div id="app">
   <header class="top"><h1 data-i="title"></h1>
-    <div class="icons"><button class="ic" id="bVid" aria-label="video">🎬</button><button class="ic" id="bSet">⚙</button><button class="ic" id="bPl">♫</button><button class="ic" id="bFav">♥</button></div>
+    <div class="icons"><button class="ic" id="bVid" aria-label="video"><svg class="gi" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM6 7v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zM16 7v2h2V7zm0 4v2h2v-2zm0 4v2h2v-2zM10 8v8l5-4z"/></svg></button><button class="ic" id="bSet">⚙</button><button class="ic" id="bPl">♫</button><button class="ic" id="bFav">♥</button></div>
   </header>
   <div class="bar"><button class="pri" id="add" data-i="add"></button><button id="addDir" data-i="addDir"></button><div class="srow"><input type="search" id="q"><button class="srt" id="sortS">⇅</button></div></div>
   <div id="mm" hidden><div class="mms"><canvas id="mmc"></canvas><span class="mmh">ECG · II</span><button id="mmp" aria-label="piano">🎹</button><div class="mmn"><i id="mmh">♥</i> <b id="mmV">75</b> <small>BPM</small></div><div class="mmd" id="mmd" hidden>DEAD</div></div></div>
@@ -375,7 +377,7 @@ button.act{border:2px solid var(--tx)!important}
     <div class="wg" id="wg" data-s="disc"></div>
     <div id="pTitle"></div><div id="pSub"></div>
     <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span id="dur">0:00</span></div>
-    <div class="ctl"><button id="shuf">⤮</button><button id="prev">⏮</button><button class="big" id="play">▶</button><button id="next">⏭</button><button id="rep" title="repeat all"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button></div>
+    <div class="ctl"><button id="shuf">⤮</button><button id="prev"><svg class="gi" viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button class="big" id="play">▶</button><button id="next"><svg class="gi" viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4l11 8-11 8z"/></svg></button><button id="rep" title="repeat all"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button></div>
   </div>
   <div class="pbot"><button id="pFav">♡</button><div class="pg"><button id="pQ" aria-label="queue"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2v6h6M9 12h8M9 15.5h8M9 19h5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button><button id="pMenu" aria-label="menu">☰</button></div></div>
 </div>
@@ -1820,7 +1822,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkPerm(
 setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remove(),700)},2800);
 </script>
 <div id="vid" hidden><div class="vh"><button class="ic" id="vx">✕</button><b id="vt2">الفيديوهات</b><button class="ic" id="vsh">⤮</button><button class="ic" id="vrp">🔁</button><button class="ic" id="vfv">♥</button><button class="ic" id="vplb">♫</button><button class="ic" id="vadd">＋</button><button class="ic" id="vmore">⋮</button></div>
-<div id="vw" hidden><video id="vp" playsinline hidden></video><img id="vpv" alt="" hidden><div id="vh"></div><div id="vbar" hidden><i><b></b></i><span></span></div><div id="vmid" hidden><button id="vprev">⏮</button><button id="vpp">▶</button><button id="vnext">⏭</button></div><div id="vc"><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vrot" hidden>🔄</button><button id="vfs">⛶</button></div></div><div class="srow"><input id="vq" placeholder="ابحث عن فيديو"><button class="srt" id="sortV">⇅</button></div><div id="vl"></div>
+<div id="vw" hidden><video id="vp" playsinline hidden></video><img id="vpv" alt="" hidden><div id="vh"></div><div id="vbar" hidden><i><b></b></i><span></span></div><div id="vmid" hidden><button id="vprev"><svg class="gi" viewBox="0 0 24 24"><path d="M5 4h3v16H5zM20 4v16L9 12z"/></svg></button><button id="vpp"><svg class="gi" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button><button id="vnext"><svg class="gi" viewBox="0 0 24 24"><path d="M16 4h3v16h-3zM4 4l11 8-11 8z"/></svg></button></div><div id="vc"><input id="vsk" type="range" min="0" max="1000" value="0"><span id="vtm" dir="ltr"></span><button id="vrot" hidden><svg class="gi" viewBox="0 0 24 24"><path d="M4 7h13l-3-3 1.4-1.4L21 8l-5.6 5.4L14 12l3-3H4zM20 17H7l3 3-1.4 1.4L3 16l5.6-5.4L10 12l-3 3h13z"/></svg></button><button id="vfs"><svg class="gi" viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button></div></div><div class="srow"><input id="vq" placeholder="ابحث عن فيديو"><button class="srt" id="sortV">⇅</button></div><div id="vl"></div>
 <input type="file" id="vf" accept="video/*,.mkv,.avi,.mov,.wmv,.flv,.3gp,.ts,.m4v,.webm,.mpg,.mpeg" multiple hidden></div>
 <div id="def" hidden><h2>خلّي VYBE مشغلك الأساسي</h2><p>افتح أي أغنية واختار VYBE وبعدها «دائمًا».</p><button class="sb pri" id="dgo">موافق</button><button class="sb" id="dskip">تخطي</button></div>
 <script>
@@ -1833,7 +1835,7 @@ const nm=ls('vname',{}),fav=new Set(ls('vfav',[]));
 const vis=()=>sortList(visRaw(),'videos',x=>nm[x.id]||x.name);const visRaw=()=>{const q=$('vq').value.toLowerCase();const p=VPL.find(z=>z.id===curP);return list.filter(x=>(!p||p.ids.includes(x.id))&&(!favOnly||fav.has(x.id))&&(nm[x.id]||x.name).toLowerCase().includes(q))};
 function draw(){
   const L=$('vl');L.innerHTML='';L.className=localStorage.getItem('vgrid')==='1'?'grid':'';
-  $('vsh').style.opacity=shuf?1:.45;$('vrp').style.opacity=rp?1:.45;$('vrp').textContent=rp===1?'🔂':'🔁';$('vfv').style.opacity=favOnly?1:.45;$('vadd').hidden=!!N;
+  $('vsh').style.opacity=shuf?1:.45;$('vrp').style.opacity=rp?1:.45;$('vrp').innerHTML='<svg class="gi" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zM17 17H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg>'+(rp===1?'<small>1</small>':'');$('vfv').style.opacity=favOnly?1:.45;$('vadd').hidden=!!N;
   if(!vis().length){const m=el('empty',N?'لا توجد فيديوهات':list.length?'لا توجد نتائج':'اسمح بالوصول للفيديوهات عشان تظهر هنا');
     if(N&&Android.hasVideo&&!Android.hasVideo())mk(m,'السماح بالوصول للفيديوهات',()=>Android.requestVideo(),'pri');
     if(!N&&!list.length){m.appendChild(el('mu',''));mk(m,'السماح بالوصول للفيديوهات',allow,'pri')}L.appendChild(m)}
@@ -1886,7 +1888,7 @@ function thumb(img,x){
   if(!x.blob)return;
   new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();chain=chain.then(()=>new Promise(done=>{
     const v=document.createElement('video'),url=URL.createObjectURL(x.blob),end=()=>{clearTimeout(to);URL.revokeObjectURL(url);done()},to=setTimeout(end,4000);
-    v.muted=true;v.preload='auto';v.onloadeddata=()=>v.currentTime=Math.min(1,v.duration/2||0);v.onerror=end;
+    v.muted=true;v.preload='auto';v.onloadeddata=()=>v.currentTime=Math.min(2,v.duration||0);v.onerror=end;
     v.onseeked=()=>{const c=document.createElement('canvas');c.width=240;c.height=240*v.videoHeight/v.videoWidth||135;c.getContext('2d').drawImage(v,0,0,c.width,c.height);img.src=thumbs[x.id]=c.toDataURL('image/jpeg',.6);end()};v.src=url}))}).observe(img);
 }
 const fmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1903,7 +1905,7 @@ let hudT,bri=1,t0=null,lastTap=0,lastSide=0,tapT,holdT;
 const hud=(t,keep)=>{HUD.innerHTML=t;HUD.classList.add('on');clearTimeout(hudT);if(!keep)hudT=setTimeout(()=>HUD.classList.remove('on'),700)};
 const hide=()=>{HUD.classList.remove('on');BAR.hidden=true};
 const hms=s=>{s=Math.floor(Math.max(0,s));return [s/3600|0,s/60%60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
-const mid=()=>{const p=V.paused||V.ended,on=p||W.classList.contains('show');MID.hidden=!on;W.classList.toggle('ctl',on);$('vpp').textContent=V.ended?'↻':p?'▶':'⏸'};
+const mid=()=>{const p=V.paused||V.ended,on=p||W.classList.contains('show');MID.hidden=!on;W.classList.toggle('ctl',on);$('vpp').innerHTML=V.ended?'<svg class="gi" viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a6 6 0 11-6 6H4a8 8 0 108-8z"/></svg>':p?'<svg class="gi" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>':'<svg class="gi" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
 ['play','pause','ended','emptied'].forEach(ev=>V.addEventListener(ev,mid));
 V.ontimeupdate=()=>{$('vsk').value=V.duration?V.currentTime/V.duration*1000:0;$('vtm').textContent=fmt(V.currentTime)+' / '+fmt(V.duration)};
 $('vpp').onclick=()=>{if(V.paused){W.classList.remove('show');V.play()}else V.pause()};$('vprev').onclick=()=>{nav(-1);show(500)};$('vnext').onclick=()=>{nav(1);show(500)};
@@ -1916,14 +1918,14 @@ document.addEventListener('fullscreenchange',()=>{const f=document.fullscreenEle
 /* controls appear on touch without stopping the video */
 let ctlT;
 const show=(ms=3000)=>{W.classList.add('show');mid();clearTimeout(ctlT);ctlT=setTimeout(()=>{W.classList.remove('show');mid()},ms)};
-const level=(right,n)=>{BAR.hidden=false;BAR.className=right?'r':'l';BAR.querySelector('b').style.height=n*100+'%';BAR.querySelector('span').textContent=right?'🎵':'☀️';hud((right?'الصوت ':'الإضاءة ')+Math.round(n*100)+'%',true)};
+const level=(right,n)=>{BAR.hidden=false;BAR.className=right?'r':'l';BAR.querySelector('b').style.height=n*100+'%';BAR.querySelector('span').innerHTML=right?'<svg class="gi" viewBox="0 0 24 24"><path d="M11 3v11.3A4 4 0 1013 18V7h5V3z"/></svg>':'<svg class="gi" viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4 5.400L5.400 4l3 3L7 8.400zM15.600 17l1.400-1.400 3 3-1.400 1.400zM4 18.600l3-3L8.400 17l-3 3zM15.600 7l3-3L20 5.400l-3 3z"/></svg>';hud((right?'الصوت ':'الإضاءة ')+Math.round(n*100)+'%',true)};
 V.addEventListener('pointerdown',e=>{const r=V.getBoundingClientRect(),right=e.clientX>r.left+r.width/2;V.setPointerCapture(e.pointerId);
   t0={x:e.clientX,y:e.clientY,w:r.width,h:r.height,right,v:right?(window.Android&&Android.getVolume?Android.getVolume():V.volume):bri,t:V.currentTime,mode:''};
-  holdT=setTimeout(()=>{if(t0&&!t0.mode&&!V.paused){t0.mode='fast';t0.rate=V.playbackRate;V.playbackRate=2;hud('2x ⏩',true)}},500)});
+  holdT=setTimeout(()=>{if(t0&&!t0.mode&&!V.paused){t0.mode='fast';t0.rate=V.playbackRate;V.playbackRate=2;hud('2x »',true)}},500)});
 V.addEventListener('pointermove',e=>{const g=t0;if(!g||g.mode==='fast')return;const dx=e.clientX-g.x,dy=g.y-e.clientY;
   if(!g.mode){if(Math.max(Math.abs(dx),Math.abs(dy))<14)return;g.mode=Math.abs(dx)>Math.abs(dy)?'seek':'level';clearTimeout(holdT)}
   if(g.mode==='seek'){const d=V.duration||0,n=Math.max(0,Math.min(d,g.t+dx/g.w*Math.min(d,Math.max(120,d/4)))),df=Math.round(n-g.t);if(!V.paused){g.resume=true;V.pause()}seekTo(n);
-    hud(hms(n)+'<small>('+(df<0?'⏪ بترجع ':'⏩ بتقدم ')+Math.abs(df)+' ثانية)</small>',true);return}
+    hud(hms(n)+'<small>('+(df<0?'« بترجع ':'» بتقدم ')+Math.abs(df)+' ثانية)</small>',true);return}
   const n=Math.max(0,Math.min(1,g.v+dy/(g.h*.7)));
   if(g.right){if(window.Android&&Android.setVolume)Android.setVolume(n);else V.volume=n}
   else{bri=n;if(window.Android&&Android.brightness)Android.brightness(Math.max(.02,n));else V.style.filter='brightness('+Math.max(.15,n)+')'}
@@ -1940,7 +1942,7 @@ V.addEventListener('seeked',()=>{if(want!==null)setTimeout(()=>{if(want!==null&&
 const up=cancel=>{clearTimeout(holdT);const g=t0;t0=null;if(!g)return;
   if(g.mode){if(g.mode==='fast')V.playbackRate=g.rate;if(g.to!==undefined){pvNext=null;V.currentTime=g.to;setTimeout(()=>PV.hidden=true,1500)}if(g.resume)V.play();hide();return}
   if(cancel)return;const now=Date.now();
-  if(now-lastTap<320&&lastSide===g.right){clearTimeout(tapT);V.currentTime=Math.max(0,Math.min(V.duration||0,V.currentTime+(g.right?10:-10)));hud(g.right?'+10 ⏩':'⏪ -10');lastTap=now}
+  if(now-lastTap<320&&lastSide===g.right){clearTimeout(tapT);V.currentTime=Math.max(0,Math.min(V.duration||0,V.currentTime+(g.right?10:-10)));hud(g.right?'+10 »':'« -10');lastTap=now}
   else{lastTap=now;lastSide=g.right;const r=V.getBoundingClientRect(),centre=Math.hypot(g.x-r.left-r.width/2,g.y-r.top-r.height/2)<45;
     tapT=setTimeout(()=>{if(centre){V.paused?V.play():V.pause()}else if(!V.paused)show()},330)}};
 V.addEventListener('pointerup',()=>up(false));V.addEventListener('pointercancel',()=>up(true));
