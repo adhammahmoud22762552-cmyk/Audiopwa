@@ -1868,7 +1868,7 @@ const ab=document.createElement('button');ab.className='ic';ab.textContent='🎵
 ab.onclick=()=>{const x=list.find(z=>z.id===cur);if(!x){toast('شغّل فيديو الأول');return}
   const base=(nm[x.id]||x.name).replace(/\.[a-z0-9]{2,4}$/i,'');
   openSheet('تحويل لملف صوتي',b=>{mk(b,'🎵 MP3',()=>{closeSheet();toAudio('mp3',V.src,base)},'pri');mk(b,'🎵 WAV (حجمه كبير)',()=>{closeSheet();toAudio('wav',V.src,base)},'');mk(b,N?'🎵 M4A (الأسرع)':'🎵 صيغة المتصفح',()=>{closeSheet();
-    if(N){if(!x.mid||!Android.extractAudio){toast('التحويل لفيديوهات الموبايل بس');return}toast('جاري التحويل...');Android.extractAudio(x.mid,base);return}
+    if(N){if(!x.mid||!Android.extractAudio){toast('التحويل لفيديوهات الموبايل بس');return}if(jobStart())Android.extractAudio(x.mid,base);return}
     const cap=V.captureStream||V.mozCaptureStream;if(!cap||!window.MediaRecorder){toast('المتصفح ده مش بيدعم التحويل');return}
     const loop=V.loop;V.loop=false;V.pause();
     V.addEventListener('seeked',async()=>{try{await V.play();const rec=new MediaRecorder(new MediaStream(cap.call(V).getAudioTracks())),parts=[];let ok=false;
@@ -2398,11 +2398,12 @@ function bolt(x,y,len,ang,w){const ns='http://www.w3.org/2000/svg',g=document.cr
   let px=0,py=0,pts='0,0';const n=7;for(let i=1;i<=n;i++){const j=(R()-.5)*len/5;px=Math.cos(ang)*len*i/n-Math.sin(ang)*j;py=Math.sin(ang)*len*i/n+Math.cos(ang)*j;pts+=' '+px+','+py}
   for(const [c,k] of [['#6f9dff',w*2.4],['#fff',w]]){const l=document.createElementNS(ns,'polyline');l.setAttribute('points',pts);l.setAttribute('fill','none');l.setAttribute('stroke',c);l.setAttribute('stroke-width',k);l.setAttribute('stroke-linejoin','bevel');g.appendChild(l)}
   document.body.appendChild(g);setTimeout(()=>g.remove(),470)}
-addEventListener('pointerdown',e=>{if(localStorage.getItem('ptap')!=='2')return;const o=R()*6.28;for(let i=0;i<4;i++)bolt(e.clientX,e.clientY,35+R()*30,o+i*1.57+R()*.5,1.6)},{capture:true,passive:true});
-(function fall(){setTimeout(fall,2500+R()*3500);
+addEventListener('pointerdown',e=>{if(localStorage.getItem('ptap')!=='2')return;const o=R()*6.28;for(let i=0;i<3;i++)bolt(e.clientX,e.clientY,18+R()*14,o+i*2.1+R()*.5,.9)},{capture:true,passive:true});
+(function fall(){setTimeout(fall,2000+R()*2500);
   if(localStorage.getItem('pfx')!=='2'||document.hidden||$('splash')||!$('vid').hidden)return;
   const k=plOpen()?playT:mainT;if(k!=='custom'&&(k==='storm'||!IMGS.includes(k)))return;
-  const x=innerWidth*(.1+R()*.8),h=innerHeight*(.3+R()*.3);bolt(x,0,h,1.57+(R()-.5)*.4,2.4);bolt(x,h*.4,h*.35,1.57+(R()<.5?.7:-.7),1.2)})();
+  const x=innerWidth*(.15+R()*.7),h=innerHeight*(.6+R()*.3);bolt(x,0,h,1.57+(R()-.5)*.35,4.5);for(const f of [.25,.45,.65])bolt(x,h*f,h*(.18+R()*.2),1.57+(R()<.5?1:-1)*(.5+R()*.4),2);
+  const fl=document.createElement('div');fl.className='flz';document.body.appendChild(fl);setTimeout(()=>fl.remove(),500)})();
 setInterval(()=>$('bFav').classList.toggle('red',view==='fav'),400);
 /* away for two days or more */
 const seen=()=>{if(!document.hidden)localStorage.setItem('vSeen',Date.now())};
@@ -2722,15 +2723,16 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 window.toAudio=async(kind,src,base)=>{
-  try{toast('جاري التحويل...');
+  if(!jobStart())return;
+  try{
     const data=await(await fetch(src)).arrayBuffer();
-    if(data.byteLength>200e6){toast('الفيديو كبير على التحويل ده، جرب M4A أو اقصه الأول');return}
+    if(data.byteLength>200e6){jobDone('الفيديو كبير على التحويل ده، جرب M4A أو اقصه الأول');return}
     const ctx=new AudioContext(),au=await ctx.decodeAudioData(data);ctx.close();
     const ch=Math.min(2,au.numberOfChannels),len=au.length,rate=au.sampleRate;
     const pcm=[...Array(ch)].map((_,c)=>{const f=au.getChannelData(c),o=new Int16Array(len);for(let i=0;i<len;i++)o[i]=Math.max(-1,Math.min(1,f[i]))*32767;return o});
     const parts=[];
     if(kind==='mp3'){const enc=new lamejs.Mp3Encoder(ch,rate,192);
-      for(let i=0,n=0;i<len;i+=1152){const b=enc.encodeBuffer(pcm[0].subarray(i,i+1152),ch>1?pcm[1].subarray(i,i+1152):undefined);if(b.length)parts.push(new Uint8Array(b));if(++n%300===0)await new Promise(r=>setTimeout(r))}
+      for(let i=0,n=0;i<len;i+=1152){const b=enc.encodeBuffer(pcm[0].subarray(i,i+1152),ch>1?pcm[1].subarray(i,i+1152):undefined);if(b.length)parts.push(new Uint8Array(b));if(++n%300===0){jobSet(10+85*i/len);await new Promise(r=>setTimeout(r))}}
       parts.push(new Uint8Array(enc.flush()));
     }else{const h=new DataView(new ArrayBuffer(44)),w=(p,t)=>[...t].forEach((c,i)=>h.setUint8(p+i,c.charCodeAt(0))),size=len*ch*2;
       w(0,'RIFF');h.setUint32(4,36+size,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,ch,true);h.setUint32(24,rate,true);h.setUint32(28,rate*ch*2,true);h.setUint16(32,ch*2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,size,true);
@@ -2739,9 +2741,26 @@ window.toAudio=async(kind,src,base)=>{
     if(window.Android&&Android.saveAudio){
       for(let p=0;p<blob.size;p+=393216){const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob.slice(p,p+393216))});
         if(!Android.saveAudio(base,kind,url.split(',')[1],p===0,p+393216>=blob.size))throw 0}
-      toast('اتحفظ في Music/VYBE، دوس تحديث المكتبة')}
-    else{const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=base+'.'+kind;l.click();toast('اتحفظ في التنزيلات')}
-  }catch(e){toast('تعذر التحويل، جرب M4A')}};
+      jobDone('اتحفظ في: الذاكرة الداخلية / Download / VYBE')}
+    else{const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=base+'.'+kind;l.click();jobDone('اتحفظ في التنزيلات (Downloads)')}
+  }catch(e){jobDone('تعذر التحويل، جرب M4A')}};
+</script>
+<style>.flz{position:fixed;inset:0;z-index:59;pointer-events:none;background:#bcd4ff;animation:flz .5s ease-out forwards}@keyframes flz{0%{opacity:0}12%{opacity:.5}35%{opacity:.08}55%{opacity:.3}100%{opacity:0}}
+body.thf #fx{display:none!important}body.tht .tp{display:none!important}
+#pFav,#bFav{font-size:0!important}#pFav::before,#bFav::before{content:'';display:inline-block;width:26px;height:26px;background:#fff;-webkit-mask:var(--h) center/contain no-repeat;mask:var(--h) center/contain no-repeat;--h:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21S3 15 3 8.8C3 6 5.2 4 7.6 4c1.8 0 3.400 1 4.400 2.6C13 5 14.600 4 16.400 4 18.800 4 21 6 21 8.800 21 15 12 21 12 21z'/%3E%3C/svg%3E")}
+#pFav.on::before,#bFav.on::before{background:#ff1f3d}#pFav.on,#bFav.on{filter:drop-shadow(0 0 7px #ff1f3d)}
+#job{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:150;background:#0f1a3d;color:#fff;border:1px solid #7fa4ff;border-radius:14px;padding:12px;font-size:.9rem}#job[hidden]{display:none}#job progress{width:100%}#job button{float:left;color:#fff;background:#ffffff22;border:0;border-radius:8px;padding:4px 14px}</style>
+<div id="job" hidden><button>Hide</button><div></div><progress max="100"></progress></div>
+<script>
+(()=>{
+const box=document.getElementById('job'),[hide,text,bar]=box.children;let busy=false;
+hide.onclick=()=>box.hidden=true;
+const tell=(p,m)=>{if(window.Android&&Android.jobNotify)Android.jobNotify(p,m)};
+window.jobSet=p=>{p=Math.round(p);text.textContent='جاري التحويل '+p+'%';bar.value=p;tell(p,text.textContent)};
+window.jobStart=()=>{if(busy){box.hidden=false;toast('في عملية قيد التقدم');return false}busy=true;box.hidden=false;bar.hidden=false;hide.textContent='Hide';jobSet(0);return true};
+window.jobDone=m=>{busy=false;box.hidden=false;bar.hidden=true;hide.textContent='تمام';text.textContent=m;tell(-1,m)};
+setInterval(()=>{document.body.classList.toggle('thf',localStorage.getItem('pfx')==='2');document.body.classList.toggle('tht',localStorage.getItem('ptap')==='2')},300);
+})();
 </script>
 </body>
 </html>
