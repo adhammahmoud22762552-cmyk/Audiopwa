@@ -1844,6 +1844,7 @@ function nav(d){const L=vis();if(!L.length)return;let i=L.findIndex(x=>x.id===cu
 function step(){if(shuf||rp===2)nav(1)}
 function menu(x){openSheet(nm[x.id]||x.name,b=>{
   mk(b,'↗ مشاركة',()=>{closeSheet();shareItem(x,true,nm[x.id]||x.name)});
+  mk(b,'🎵 تحويل لملف صوتي',async()=>{closeSheet();if(jobBusy())return;if(cur!==x.id)await play(x.id);setTimeout(()=>ab.click(),700)});
   mk(b,'＋ إضافة لقائمة',()=>{closeSheet();addToList(x)});
   if(N&&x.mid)mk(b,'✂ قص الفيديو',()=>{closeSheet();if(cur===x.id&&V.duration)trim(x);else{V.addEventListener('loadedmetadata',()=>trim(x),{once:true});play(x.id)}});
   const i=document.createElement('input');i.value=nm[x.id]||x.name;const f=el('frm');f.appendChild(i);b.appendChild(f);
@@ -1865,16 +1866,16 @@ const eb=document.createElement('button');eb.className='ic';eb.textContent='✂'
 eb.onclick=()=>{const x=list.find(z=>z.id===cur);if(!x){toast('شغّل فيديو الأول');return}if(N&&!x.mid){toast('القص لفيديوهات الموبايل بس');return}trim(x)};
 $('vmore').before(eb);
 const ab=document.createElement('button');ab.className='ic';ab.textContent='🎵';ab.setAttribute('aria-label','تحويل لملف صوتي');
-ab.onclick=()=>{const x=list.find(z=>z.id===cur);if(!x){toast('شغّل فيديو الأول');return}
+ab.onclick=()=>{if(jobBusy())return;const x=list.find(z=>z.id===cur);if(!x){toast('شغّل فيديو الأول');return}
   const base=(nm[x.id]||x.name).replace(/\.[a-z0-9]{2,4}$/i,'');
-  openSheet('تحويل لملف صوتي',b=>{mk(b,'🎵 MP3',()=>{closeSheet();toAudio('mp3',V.src,base)},'pri');mk(b,'🎵 WAV (حجمه كبير)',()=>{closeSheet();toAudio('wav',V.src,base)},'');mk(b,N?'🎵 M4A (الأسرع)':'🎵 صيغة المتصفح',()=>{closeSheet();
+  openSheet('تحويل لملف صوتي',b=>{if(window.Android&&Android.pickFolder)mk(b,'📁 مكان الحفظ: '+Android.where(),()=>{closeSheet();Android.pickFolder()},'');mk(b,'🎵 MP3',()=>{closeSheet();toAudio('mp3',V.src,base)},'pri');mk(b,'🎵 WAV (حجمه كبير)',()=>{closeSheet();toAudio('wav',V.src,base)},'');mk(b,N?'🎵 M4A (الأسرع)':'🎵 صيغة المتصفح',()=>{closeSheet();
     if(N){if(!x.mid||!Android.extractAudio){toast('التحويل لفيديوهات الموبايل بس');return}if(jobStart())Android.extractAudio(x.mid,base);return}
     const cap=V.captureStream||V.mozCaptureStream;if(!cap||!window.MediaRecorder){toast('المتصفح ده مش بيدعم التحويل');return}
     const loop=V.loop;V.loop=false;V.pause();
     V.addEventListener('seeked',async()=>{try{await V.play();const rec=new MediaRecorder(new MediaStream(cap.call(V).getAudioTracks())),parts=[];let ok=false;
       rec.ondataavailable=ev=>parts.push(ev.data);
-      rec.onstop=()=>{V.loop=loop;if(!ok){toast('التحويل اتلغى');return}const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));
-        l.download=base+(rec.mimeType.includes('mp4')?'.m4a':'.weba');l.click();toast('اتحفظ في التنزيلات')};
+      rec.onstop=()=>{V.loop=loop;if(!ok){toast('التحويل اتلغى');return}window.lastFile=new File(parts,base+(rec.mimeType.includes('mp4')?'.m4a':'.weba'),{type:rec.mimeType.replace('video','audio')});const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));
+        l.download=base+(rec.mimeType.includes('mp4')?'.m4a':'.weba');l.click();jobDone('اتحفظ في التنزيلات (Downloads)')};
       rec.start();toast('جاري التحويل، سيب الفيديو شغال لآخره');
       const t=setInterval(()=>{if(V.ended||V.paused){clearInterval(t);ok=V.ended;rec.stop()}},100);
     }catch(e){V.loop=loop;toast('تعذر التحويل')}},{once:true});
@@ -1886,10 +1887,10 @@ function webTrim(from,to,x){const cap=V.captureStream||V.mozCaptureStream;
   const loop=V.loop;V.loop=false;V.pause();
   V.addEventListener('seeked',async()=>{try{await V.play();const rec=new MediaRecorder(cap.call(V)),parts=[];let ok=false;
     rec.ondataavailable=ev=>parts.push(ev.data);
-    rec.onstop=()=>{V.loop=loop;if(!ok){toast('القص اتلغى');return}const type=rec.mimeType||'video/webm',l=document.createElement('a');
+    rec.onstop=()=>{V.loop=loop;if(!ok){jobDone('القص اتلغى');return}const type=rec.mimeType||'video/webm',l=document.createElement('a');
       l.href=URL.createObjectURL(new Blob(parts,{type}));l.download=(nm[x.id]||x.name).replace(/\.[a-z0-9]{2,4}$/i,'')+'-cut.'+(type.includes('mp4')?'mp4':'webm');l.click();toast('اتحفظ في التنزيلات')};
-    rec.start();toast('جاري القص، سيب الفيديو شغال');
-    const t=setInterval(()=>{const end=V.currentTime>=to||V.ended;if(end||V.paused){clearInterval(t);ok=end;rec.stop();V.pause()}},100);
+    if(!jobStart())return;rec.start();toast('جاري القص، سيب الفيديو شغال');
+    const t=setInterval(()=>{const end=V.currentTime>=to||V.ended;jobSet(Math.max(0,Math.min(99,(V.currentTime-from)/(to-from)*100)));if(end||V.paused){clearInterval(t);ok=end;rec.stop();V.pause()}},100);
   }catch(err){V.loop=loop;toast('تعذر القص')}},{once:true});
   V.currentTime=from}
 $('vmore').onclick=()=>{const x=list.find(z=>z.id===cur);openSheet('خيارات',b=>{
@@ -1897,6 +1898,7 @@ $('vmore').onclick=()=>{const x=list.find(z=>z.id===cur);openSheet('خيارات
   if(!x){b.appendChild(el('mu','شغّل فيديو الأول عشان تظهر خيارات التعديل'));return}
   if(N&&x.mid&&x.id!=='ext')mk(b,'✂ قص الفيديو',()=>{closeSheet();trim(x)},'pri');
   mk(b,'↗ مشاركة',()=>{closeSheet();shareItem(x,true,nm[x.id]||x.name)});
+  mk(b,'🎵 تحويل لملف صوتي',async()=>{closeSheet();if(jobBusy())return;if(cur!==x.id)await play(x.id);setTimeout(()=>ab.click(),700)});
   mk(b,'تعديل الاسم والمزيد',()=>{closeSheet();menu(x)})})};
 const thumbs={};let chain=Promise.resolve();
 function thumb(img,x){
@@ -1917,7 +1919,7 @@ function trim(x){const d=V.duration;if(!d||!isFinite(d)){toast('استنى ال�
     const s=mkr('البداية',0),e=mkr('النهاية',d);
     const save=over=>{if(+e.value-+s.value<1){toast('المقطع قصير جداً');return}if(over&&!confirm('الجزء المحذوف هيضيع من الفيديو الأصلي. تمام؟'))return;closeSheet();toast('جاري القص...');
       if(!N){webTrim(+s.value,+e.value,x);return}
-      window.onNativeTrim=(ok,m)=>{toast(m);if(ok){V.removeAttribute('src');V.load();V.hidden=true;cur=null;load()}};Android.trim(x.mid,s.value*1000,e.value*1000,over)};
+      if(!jobStart())return;jobSpin();window.onNativeTrim=(ok,m)=>{jobDone(m);if(ok){V.removeAttribute('src');V.load();V.hidden=true;cur=null;load()}};Android.trim(x.mid,s.value*1000,e.value*1000,over)};
     mk(b,'حفظ كنسخة',()=>save(false),'pri');if(N)mk(b,'حفظ في نفس الفيديو',()=>save(true),'dng')})}
 /* custom controls + touch gestures */
 const W=$('vw'),HUD=$('vh'),BAR=$('vbar'),MID=$('vmid');new MutationObserver(()=>W.hidden=V.hidden).observe(V,{attributes:true,attributeFilter:['hidden']});
@@ -2397,7 +2399,7 @@ const R=Math.random;
 function bolt(x,y,len,ang,w){const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'svg');g.setAttribute('class','zap');g.setAttribute('width',1);g.setAttribute('height',1);g.style.left=x+'px';g.style.top=y+'px';
   let px=0,py=0,pts='0,0';const n=7;for(let i=1;i<=n;i++){const j=(R()-.5)*len/5;px=Math.cos(ang)*len*i/n-Math.sin(ang)*j;py=Math.sin(ang)*len*i/n+Math.cos(ang)*j;pts+=' '+px+','+py}
   for(const [c,k] of [['#6f9dff',w*2.4],['#fff',w]]){const l=document.createElementNS(ns,'polyline');l.setAttribute('points',pts);l.setAttribute('fill','none');l.setAttribute('stroke',c);l.setAttribute('stroke-width',k);l.setAttribute('stroke-linejoin','bevel');g.appendChild(l)}
-  document.body.appendChild(g);setTimeout(()=>g.remove(),470)}
+  if(w<1)g.style.animationDuration='.2s';document.body.appendChild(g);setTimeout(()=>g.remove(),w<1?210:470)}
 addEventListener('pointerdown',e=>{if(localStorage.getItem('ptap')!=='2')return;const o=R()*6.28;for(let i=0;i<3;i++)bolt(e.clientX,e.clientY,18+R()*14,o+i*2.1+R()*.5,.9)},{capture:true,passive:true});
 (function fall(){setTimeout(fall,2000+R()*2500);
   if(localStorage.getItem('pfx')!=='2'||document.hidden||$('splash')||!$('vid').hidden)return;
@@ -2742,7 +2744,7 @@ window.toAudio=async(kind,src,base)=>{
       for(let p=0;p<blob.size;p+=393216){const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob.slice(p,p+393216))});
         if(!Android.saveAudio(base,kind,url.split(',')[1],p===0,p+393216>=blob.size))throw 0}
       jobDone('اتحفظ في: الذاكرة الداخلية / Download / VYBE')}
-    else{const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=base+'.'+kind;l.click();jobDone('اتحفظ في التنزيلات (Downloads)')}
+    else{window.lastFile=new File([blob],base+'.'+kind,{type:blob.type});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=base+'.'+kind;l.click();jobDone('اتحفظ في التنزيلات (Downloads)')}
   }catch(e){jobDone('تعذر التحويل، جرب M4A')}};
 </script>
 <style>.flz{position:fixed;inset:0;z-index:59;pointer-events:none;background:#bcd4ff;animation:flz .5s ease-out forwards}@keyframes flz{0%{opacity:0}12%{opacity:.5}35%{opacity:.08}55%{opacity:.3}100%{opacity:0}}
@@ -2750,17 +2752,27 @@ body.thf #fx{display:none!important}body.tht .tp{display:none!important}
 #pFav,#bFav{font-size:0!important}#pFav::before,#bFav::before{content:'';display:inline-block;width:26px;height:26px;background:#fff;-webkit-mask:var(--h) center/contain no-repeat;mask:var(--h) center/contain no-repeat;--h:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21S3 15 3 8.8C3 6 5.2 4 7.6 4c1.8 0 3.400 1 4.400 2.6C13 5 14.600 4 16.400 4 18.800 4 21 6 21 8.800 21 15 12 21 12 21z'/%3E%3C/svg%3E")}
 #pFav.on::before,#bFav.on::before{background:#ff1f3d}#pFav.on,#bFav.on{filter:drop-shadow(0 0 7px #ff1f3d)}
 #job{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:150;background:#0f1a3d;color:#fff;border:1px solid #7fa4ff;border-radius:14px;padding:12px;font-size:.9rem}#job[hidden]{display:none}#job progress{width:100%}#job button{float:left;color:#fff;background:#ffffff22;border:0;border-radius:8px;padding:4px 14px}</style>
-<div id="job" hidden><button>Hide</button><div></div><progress max="100"></progress></div>
+<div id="job" hidden><button>Hide</button><button id="jobOpen" hidden>▶ فتح</button><div></div><progress max="100"></progress></div>
 <script>
 (()=>{
-const box=document.getElementById('job'),[hide,text,bar]=box.children;let busy=false;
+const box=document.getElementById('job'),[hide,op,text,bar]=box.children;
+window.jobBusy=()=>{if(busy){box.hidden=false;toast('في عملية قيد التقدم')}return busy};
+window.jobSpin=()=>{bar.removeAttribute('value');text.textContent='جاري القص...'};
+op.onclick=()=>{box.hidden=true;if(window.Android&&Android.openSaved){$('vx').click();Android.openSaved();return}
+  const f=window.lastFile;if(!f)return;const dt=new DataTransfer();dt.items.add(f);$('vx').click();$('f').files=dt.files;$('f').dispatchEvent(new Event('change'));
+  let n=0;const w=setInterval(()=>{const t=tracks.find(z=>f.name.startsWith(z.name)||(z.name||'').startsWith(f.name.replace(/\.\w+$/,'')));if(t){clearInterval(w);playId(t.id,true,true)}else if(++n>30)clearInterval(w)},300)};let busy=false;
 hide.onclick=()=>box.hidden=true;
 const tell=(p,m)=>{if(window.Android&&Android.jobNotify)Android.jobNotify(p,m)};
 window.jobSet=p=>{p=Math.round(p);text.textContent='جاري التحويل '+p+'%';bar.value=p;tell(p,text.textContent)};
-window.jobStart=()=>{if(busy){box.hidden=false;toast('في عملية قيد التقدم');return false}busy=true;box.hidden=false;bar.hidden=false;hide.textContent='Hide';jobSet(0);return true};
-window.jobDone=m=>{busy=false;box.hidden=false;bar.hidden=true;hide.textContent='تمام';text.textContent=m;tell(-1,m)};
+window.jobStart=()=>{if(busy){box.hidden=false;toast('في عملية قيد التقدم');return false}busy=true;op.hidden=true;window.lastFile=null;box.hidden=false;bar.hidden=false;hide.textContent='Hide';jobSet(0);return true};
+window.jobDone=m=>{busy=false;op.hidden=!(window.Android&&Android.hasSaved?Android.hasSaved():window.lastFile);box.hidden=false;bar.hidden=true;hide.textContent='تمام';text.textContent=m;tell(-1,m)};
 setInterval(()=>{document.body.classList.toggle('thf',localStorage.getItem('pfx')==='2');document.body.classList.toggle('tht',localStorage.getItem('ptap')==='2')},300);
 })();
+</script>
+<script>
+(()=>{const b0=document.createElement('button');b0.className='ic';b0.textContent='⚙';b0.setAttribute('aria-label','تأثير اللمس');
+b0.onclick=function menu(){openSheet('تأثير اللمس',b=>[['1','🌸 بتلات'],['2','⚡ رعد'],['0','إيقاف']].forEach(([v,n])=>{const on=(localStorage.getItem('ptap')||'0')===v;mk(b,n+(on?' ✓':''),()=>{localStorage.setItem('ptap',v);b0.onclick()},on?'pri':'')}))};
+$('vmore').before(b0)})();
 </script>
 </body>
 </html>
