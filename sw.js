@@ -1,7 +1,7 @@
 /* Offline-first service worker: after one online visit the app opens with no internet.
    Same-origin files are served from cache first and refreshed quietly when online. */
-const C='vybe-v43';
-const SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable.png','theme-veil.jpg','theme-sm-p12.jpg','theme-sm-storm.jpg','theme-sm-p03.jpg','theme-sm-veil.jpg','theme-sm-p11.jpg','theme-sm-p01.jpg','theme-sm-p06.jpg','theme-sm-p07.jpg','theme-sm-p08.jpg','theme-sm-p04.jpg','theme-sm-p14.jpg','theme-sm-p02.jpg','theme-sm-p05.jpg','theme-sm-p13.jpg','theme-storm.jpg','theme-p01.jpg','theme-p02.jpg','theme-p03.jpg','theme-p04.jpg','theme-p06.jpg','theme-p07.jpg','theme-p08.jpg','theme-p11.jpg','theme-p12.jpg','theme-p13.jpg','theme-p14.jpg','theme-p05.jpg'];
+const C='vybe-v50';
+const SHELL=['theme-n1.jpg','theme-sm-n1.jpg','theme-n2.jpg','theme-sm-n2.jpg','theme-n3.jpg','theme-sm-n3.jpg','theme-n4.jpg','theme-sm-n4.jpg','theme-n5.jpg','theme-sm-n5.jpg','./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable.png','theme-veil.jpg','theme-sm-p12.jpg','theme-sm-storm.jpg','theme-sm-p03.jpg','theme-sm-veil.jpg','theme-sm-p11.jpg','theme-sm-p01.jpg','theme-sm-p06.jpg','theme-sm-p07.jpg','theme-sm-p08.jpg','theme-sm-p04.jpg','theme-sm-p14.jpg','theme-sm-p02.jpg','theme-sm-p05.jpg','theme-sm-p13.jpg','theme-storm.jpg','theme-p01.jpg','theme-p02.jpg','theme-p03.jpg','theme-p04.jpg','theme-p06.jpg','theme-p07.jpg','theme-p08.jpg','theme-p11.jpg','theme-p12.jpg','theme-p13.jpg','theme-p14.jpg','theme-p05.jpg'];
 const INDEX=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{
   self.skipWaiting();
